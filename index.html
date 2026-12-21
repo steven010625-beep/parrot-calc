@@ -67,6 +67,7 @@ button{font:inherit;cursor:pointer}
 .fold>summary .ft{font-size:15px;font-weight:700;color:var(--brown)}
 .fold>summary .fh{display:block;font-size:13px;color:#6E6253;font-weight:400}
 .fold>summary .fr{display:flex;align-items:center;gap:8px;flex:none}
+.chip:empty{display:none}
 .chip{background:var(--chip);color:var(--accent);font-size:13px;font-weight:600;border-radius:6px;padding:1px 8px}
 .chev{width:16px;height:16px;transition:transform .3s;color:var(--brown)}
 .fold[open] .chev{transform:rotate(180deg)}
@@ -159,12 +160,14 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
   <button class="btn add" id="addService">＋ 新增服務</button>
 </section>
 
-<section>
-  <h2>超時人工接待</h2>
-  <p class="hint" style="margin:-6px 0 10px">依當天價格計算、可參加優惠</p>
-  <div id="receptions"></div>
-  <button class="btn add" id="addReception">＋ 新增人工接待</button>
-</section>
+<details class="fold" id="recFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
+  <summary><span><span class="ft">超時人工接待</span><span class="fh">依當天價格計算、可參加優惠</span></span>
+    <span class="fr"><span class="chip" id="recChip"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+  <div class="body"><div class="grid2">
+    <div><label for="recIn" id="recInLabel">入住日</label><select id="recIn"><option value="0">不使用</option><option value="0.5">2小時內 +0.5天</option><option value="1">2–4小時 +1天</option></select></div>
+    <div><label for="recOut" id="recOutLabel">離宿日</label><select id="recOut"><option value="0">不使用</option><option value="0.5">2小時內 +0.5天</option><option value="1">2–4小時 +1天</option></select></div>
+  </div></div>
+</details>
 
 <section id="resultBox">
   <h2>報價結果</h2>
@@ -698,9 +701,10 @@ function freshState() {
   const t = new Date(), t2 = new Date(); t2.setDate(t.getDate() + 1);
   return { name:"", phone:"", area:"", reason:"", checkin: iso(t), checkout: iso(t2), ls:"",
     birds:[{sp:"和尚", custom:"", price:350, qty:1, cage:"分籠"}], defaultSolo:false,
-    selfCage:false, earlyPaid:true, tasks:[], services:[], receptions:[] };
+    selfCage:false, earlyPaid:true, tasks:[], services:[], rec:{in:0, out:0} };
 }
 try { state = JSON.parse(localStorage.getItem(STORE)) || freshState(); } catch { state = freshState(); }
+if (!state.rec) state.rec = {in:0, out:0}; delete state.receptions;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
 
 { const md = x => x.slice(5).split("-").map(Number).join("/"); $("#earlyHint").textContent = `1/4 前預約並付清，住宿涵蓋 ${md(CFG.CNY_LATEST_CHECKIN)}-${md(CFG.CNY_EARLIEST_CHECKOUT)} 享 95 折`;
@@ -760,19 +764,15 @@ function renderServices() {
       ${s.daily ? "" : `<div><label>次數</label><input data-k="times" type="number" inputmode="numeric" min="1" value="${s.times}"></div>`}
     </div>`).join("");
 }
-function renderReceptions() {
-  $("#receptions").innerHTML = state.receptions.map((r, i) => `
-    <div class="item" data-i="${i}">
-      <button class="del" data-del="receptions" aria-label="刪除">×</button>
-      <div class="grid2" style="margin-top:0;width:calc(100% - 34px)">
-        <div><label>日期</label><input type="date" data-k="date" value="${r.date}"></div>
-        <div><label>時間</label><select data-k="fraction">
-          <option value="0.5"${r.fraction==0.5?" selected":""}>2 小時內 +0.5 天</option>
-          <option value="1"${r.fraction==1?" selected":""}>2–4 小時 +1 天</option></select></div>
-      </div>
-    </div>`).join("");
+function renderReceptions() { $("#recIn").value = String(state.rec.in); $("#recOut").value = String(state.rec.out); recUI(); }
+function recUI() {
+  const md = d => d ? `（${+d.slice(5,7)}/${+d.slice(8,10)}）` : "";
+  $("#recInLabel").textContent = "入住日" + md(state.checkin);
+  $("#recOutLabel").textContent = "離宿日" + md(state.checkout);
+  const lb = f => f === 0.5 ? "+0.5天" : "+1天";
+  $("#recChip").textContent = [state.rec.in ? "入住" + lb(state.rec.in) : "", state.rec.out ? "離宿" + lb(state.rec.out) : ""].filter(Boolean).join("・");
 }
-function taskChip() { const c = $("#taskChip"); c.textContent = state.tasks.length ? `已選 ${state.tasks.length} 項・${100 - 5*state.tasks.length}折` : "未選"; }
+function taskChip() { const c = $("#taskChip"); c.textContent = state.tasks.length ? `已選 ${state.tasks.length} 項・${100 - 5*state.tasks.length}折` : ""; }
 function renderStatic() {
   for (const k of ["name","phone","area","reason","checkin","checkout"]) $("#"+k).value = state[k];
   $("#selfCage").checked = state.selfCage; $("#earlyPaid").checked = state.earlyPaid; $("#defaultSolo").checked = state.defaultSolo;
@@ -818,7 +818,7 @@ function listHandler(listName, onChange) {
     const i = +item.dataset.i, k = e.target.dataset.k; if (!k) return;
     const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     rerender = onChange(state[listName][i], k, v) || rerender;
-    if (rerender) ({birds:renderBirds, services:renderServices, receptions:renderReceptions})[listName]();
+    if (rerender) ({birds:renderBirds, services:renderServices, })[listName]();
     update();
   };
   box.addEventListener("input", e => { if (e.target.tagName === "INPUT" && e.target.type !== "checkbox") handle(e, false); });
@@ -826,7 +826,7 @@ function listHandler(listName, onChange) {
   box.addEventListener("click", e => {
     if (e.target.dataset.del !== listName) return;
     state[listName].splice(+e.target.closest(".item").dataset.i, 1);
-    ({birds:renderBirds, services:renderServices, receptions:renderReceptions})[listName](); update();
+    ({birds:renderBirds, services:renderServices, })[listName](); update();
   });
 }
 listHandler("birds", (b, k, v) => {
@@ -842,11 +842,11 @@ listHandler("services", (s, k, v) => {
   else if (k === "count" || k === "times") s[k] = Math.max(1, parseInt(v) || 1);
   else s[k] = v;
 });
-listHandler("receptions", (r, k, v) => { r[k] = k === "fraction" ? Number(v) : v; });
+$("#recIn").addEventListener("change", e => { state.rec.in = Number(e.target.value); recUI(); update(); });
+$("#recOut").addEventListener("change", e => { state.rec.out = Number(e.target.value); recUI(); update(); });
 
 $("#addBird").onclick = () => { state.birds.push({sp:"和尚", custom:"", price:350, qty:1, cage:"分籠"}); renderBirds(); update(); };
 $("#addService").onclick = () => { state.services.push({name:SERVICES[0].name, price:SERVICES[0].price, count:1, daily:true, times:1}); renderServices(); update(); };
-$("#addReception").onclick = () => { state.receptions.push({date: state.checkin, fraction:0.5}); renderReceptions(); update(); };
 $("#reset").onclick = () => { if (confirm("確定清除所有欄位？")) { state = freshState(); renderAll(); window.scrollTo(0,0); } };
 
 let quoteText = "";
@@ -875,7 +875,7 @@ function buildInput() {
     tasks: state.tasks.length, early_bird_paid: state.earlyPaid, birds,
     services: state.services.map(s => ({ name: s.name === "其他" ? (s.custom || "其他服務") : s.name,
       unit_price: s.price, count: s.count, ...(s.daily ? {daily:true} : {times: s.times}) })),
-    manual_reception: state.receptions.filter(r => r.date).map(r => ({date: r.date, fraction: r.fraction})) };
+    manual_reception: [state.rec.in && {date: state.checkin, fraction: state.rec.in}, state.rec.out && {date: state.checkout, fraction: state.rec.out}].filter(Boolean) };
   if (state.ls) data.long_stay_75 = state.ls === "yes";
   return data;
 }
@@ -963,6 +963,7 @@ function quote(data, r) {
 }
 
 function update() {
+  recUI();
   save();
   quoteText = "";
   const out = $("#result");

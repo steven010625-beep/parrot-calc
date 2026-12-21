@@ -417,7 +417,7 @@ for (const [p, list] of Object.entries(SPECIES)) for (const n of list) PRICE_OF[
 const TASKS = ["Google地圖好評","臉書分享指定貼文","臉書公開貼文打卡","IG公開貼文打卡","成功推薦好友入住"];
 const SERVICES = [
   // freq：daily 每天／times 指定次數／either 可選；amount＝金額可改（指甲）；custom＝自訂名稱與單價
-  {name:"保溫箱調節溫度", price:100, unit:"台", freq:"either", defDaily:true, desc:"100 元／每台每天・燈光照明免費"},
+  {name:"保溫箱調節溫度", price:100, unit:"台", freq:"either", desc:"100 元／每台每天・燈光照明免費"},
   {name:"鋪設尿布墊", price:100, unit:"籠", freq:"either", desc:"100 元／每籠每次"},
   {name:"單一營養品／點心放置", price:100, unit:"籠", freq:"either", desc:"100 元／每籠每次・需自備備品"},
   {name:"多種營養品／點心放置", price:150, unit:"籠", freq:"either", desc:"150 元／每籠每次・兩種以上，需自備備品"},
@@ -772,7 +772,7 @@ function renderTasks() {
 }
 const ICON = d => `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${d}"/></svg>`;
 const stepper = (v, k, min) => `<span class="stp"><button type="button" data-step="-1" data-k="${k}" aria-label="減少"${v <= min ? " disabled" : ""}>${ICON("M5 12h14")}</button><b>${v}</b><button type="button" data-step="1" data-k="${k}" aria-label="增加">${ICON("M5 12h14M12 5v14")}</button></span>`;
-const svcOf = o => state.svc[o.name] || {count:0, daily:o.freq === "daily" || !!o.defDaily, times:1, price:o.price, custom:""};
+const svcOf = o => state.svc[o.name] || {count:0, daily:o.freq !== "times" && !o.custom, times:1, price:o.price, custom:""};
 const svcDaily = (o, s) => o.freq === "daily" || (o.freq === "either" && s.daily);
 function renderServices() {
   $("#services").innerHTML = SERVICES.map((o, i) => {

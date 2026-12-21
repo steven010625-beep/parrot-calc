@@ -726,6 +726,7 @@ if (!state.svc) { state.svc = {};  // 舊版 services 陣列轉成每項服務�
   for (const o of state.services || []) { const key = SERVICES.some(x => x.name === o.name) ? o.name : "其他";
     state.svc[key] = {count:o.count||1, daily:!!o.daily, times:o.times||1, price:o.price, custom:o.custom||""}; } }
 delete state.services;
+for (const k in state.svc) if (!(state.svc[k].count > 0)) delete state.svc[k];
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
 
 { const md = x => x.slice(5).split("-").map(Number).join("/"); $("#earlyHint").textContent = `1/4 前預約並付清，住宿涵蓋 ${md(CFG.CNY_LATEST_CHECKIN)}-${md(CFG.CNY_EARLIEST_CHECKOUT)} 享 95 折`;
@@ -873,8 +874,9 @@ listHandler("birds", (b, k, v) => {
   const svcAt = el => { const o = SERVICES[+el.closest(".svc").dataset.i]; return [o, state.svc[o.name] ||= svcOf(o)]; };
   box.addEventListener("click", e => {
     const b = e.target.closest("button[data-step]"); if (!b) return;
-    const [, s] = svcAt(b), k = b.dataset.k;
+    const [o, s] = svcAt(b), k = b.dataset.k;
     s[k] = Math.max(k === "times" ? 1 : 0, (s[k] || 0) + +b.dataset.step);
+    if (k === "count" && s.count === 0) delete state.svc[o.name];  // 歸零就回到預設（每天／次數 1）
     renderServices(); update();
   });
   box.addEventListener("change", e => {

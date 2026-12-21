@@ -83,10 +83,11 @@ button{font:inherit;cursor:pointer}
 .sum .r.fin span:first-child{font-weight:700;color:var(--brown)}
 .sum .r.fin b{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:var(--accent);font-variant-numeric:tabular-nums}
 pre{white-space:pre-wrap;word-break:break-all;background:#fff;border-radius:12px;padding:12px 14px;font:13.5px/1.75 "Noto Sans TC",-apple-system,sans-serif;color:#3D352C;margin:0;user-select:text;-webkit-user-select:text}
-details.more{margin-top:10px;font-size:13px;color:#6B5443}
-details.more summary{color:var(--ink-muted);font-weight:600}
-details.more ul{margin:6px 0;padding-left:20px}
-.sticky{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:8px;margin-top:12px}
+.sticky{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.sticky .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:10px 8px;font-size:13.5px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sticky .btn:not(#reset){flex:1}
+.sticky .btn svg{width:16px;height:16px;flex:none}
+.sticky .btn:not(.primary):active{border-color:var(--brown)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 72px);transform:translateX(-50%);background:var(--brown);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .hidden{display:none}
@@ -133,10 +134,10 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
   <summary><span><span class="ft">顧客資料</span><span class="fh">選填，空白會寫「未填入」</span></span>
     <span class="fr"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
   <div class="body"><div class="grid2">
-    <div><label for="name">顧客姓名</label><input id="name" autocomplete="off"></div>
-    <div><label for="phone">電話</label><input id="phone" inputmode="tel" autocomplete="off"></div>
-    <div><label for="area">居住地區（市＋區）</label><input id="area" autocomplete="off"></div>
-    <div><label for="reason">住宿原因</label><input id="reason" autocomplete="off"></div>
+    <div><label for="name">顧客姓名</label><input id="name" autocomplete="off" placeholder="例如：劉先生"></div>
+    <div><label for="phone">顧客電話</label><input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="例如：0912345678"></div>
+    <div><label for="area">居住地區</label><input id="area" autocomplete="off" placeholder="例如：桃園市桃園區"></div>
+    <div><label for="reason">住宿原因</label><input id="reason" autocomplete="off" placeholder="例如：出國旅遊"></div>
   </div></div>
 </details>
 
@@ -154,7 +155,7 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
   </div>
   <div class="divider"></div>
   <label class="check"><input type="checkbox" id="selfCage"> <span><span class="ot">客人自備鳥籠</span><span class="hint" id="selfHint" style="display:block;margin:0"></span></span></label>
-  <label class="check"><input type="checkbox" id="earlyPaid" checked> <span><span class="ot">早鳥優惠</span><span class="hint" id="earlyHint" style="display:block;margin:0"></span></span></label>
+  <label class="check"><input type="checkbox" id="earlyPaid"> <span><span class="ot">早鳥優惠</span><span class="hint" id="earlyHint" style="display:block;margin:0"></span></span></label>
   <label class="check"><input type="checkbox" id="defaultSolo"> <span class="ot">報價單註明「預設分籠」</span></label>
 </section>
 
@@ -162,7 +163,7 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
   <h2>鳥寶</h2>
   <div id="birds"></div>
   <button class="btn add" id="addBird">＋ 新增鳥寶</button>
-  <p class="hint">同一籠的鳥選同一個籠號，分籠的鳥選「分籠」；找不到品種或無法判斷時，請先洽詢我們確認價格。</p>
+  <p class="hint">同一籠的鳥選同一個籠號，分籠的鳥選「分籠」；找不到品種時選「其他」，自填名稱與每晚價格；無法判斷時，請先洽詢我們確認價格。</p>
 </section>
 
 <details class="fold" id="taskFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
@@ -193,7 +194,8 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
 
 <div class="sticky">
   <button class="btn" id="reset">清除重填</button>
-  <button class="btn primary" id="copy" style="flex:1">複製報價明細</button>
+  <button class="btn primary" id="copyOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>複製並開啟私訊</button>
+  <button class="btn" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>複製報價明細</button>
 </div>
 </main>
 <div class="toast" id="toast"></div>
@@ -719,16 +721,10 @@ function freshState() {
   const t = new Date(), t2 = new Date(); t2.setDate(t.getDate() + 1);
   return { name:"", phone:"", area:"", reason:"", checkin: iso(t), checkout: iso(t2), ls:"",
     birds:[{sp:"和尚", custom:"", price:350, qty:1, cage:"分籠"}], defaultSolo:false,
-    selfCage:false, earlyPaid:true, tasks:[], svc:{}, rec:{in:0, out:0} };
+    selfCage:false, earlyPaid:false, tasks:[], svc:{}, rec:{in:0, out:0} };
 }
-try { state = JSON.parse(localStorage.getItem(STORE)) || freshState(); } catch { state = freshState(); }
-if (!state.rec) state.rec = {in:0, out:0}; delete state.receptions;
-if (!state.svc) { state.svc = {};  // 舊版 services 陣列轉成每項服務一張卡
-  for (const o of state.services || []) { const key = SERVICES.some(x => x.name === o.name) ? o.name : "其他";
-    state.svc[key] = {count:o.count||1, daily:!!o.daily, times:o.times||1, price:o.price, custom:o.custom||""}; } }
-delete state.services;
-for (const k in state.svc) if (!(state.svc[k].count > 0)) delete state.svc[k];
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
+state = freshState();  // 不記住填過的內容，每次開啟都從空白開始
+try { localStorage.removeItem(STORE); } catch {}  // 清掉舊版存下的資料
 
 { const md = x => x.slice(5).split("-").map(Number).join("/"); $("#earlyHint").textContent = `1/4 前預約並付清，住宿涵蓋 ${md(CFG.CNY_LATEST_CHECKIN)}-${md(CFG.CNY_EARLIEST_CHECKOUT)} 享 95 折`;
   $("#selfHint").textContent = `不受過年入住／離宿日期限制，沒有額外折扣，過年中一樣加 ${CFG.CNY_SURCHARGE} 元`; }
@@ -760,8 +756,8 @@ function renderBirds() {
       ${b.pet ? `<div class="pet">${esc(b.pet)}</div>` : ""}
       <label>品種</label>
       <select data-k="sp" style="width:calc(100% - 34px)">${speciesOptions(b.sp)}</select>
-      ${b.sp==="__custom" ? `<div class="grid2"><div><label>名稱</label><input data-k="custom" value="${esc(b.custom)}"></div>
-        <div><label>每晚價格</label><input data-k="price" type="number" inputmode="numeric" value="${b.price}"></div></div>` : ""}
+      ${b.sp==="__custom" ? `<div class="grid2"><div><label>品種名稱</label><input data-k="custom" value="${esc(b.custom)}" placeholder="例：亞馬遜"></div>
+        <div><label>每晚價格（元）</label><input data-k="price" type="number" inputmode="numeric" value="${b.price || ""}"></div></div>` : ""}
       <div class="grid2">
         <div><label>數量</label><input data-k="qty" type="number" inputmode="numeric" min="1" value="${b.qty}"></div>
         <div><label>籠位</label><select data-k="cage">${CAGES.map(c=>`<option${c===b.cage?" selected":""}>${c}</option>`).join("")}</select></div>
@@ -896,17 +892,22 @@ $("#addBird").onclick = () => { state.birds.push({sp:"和尚", custom:"", price:
 $("#reset").onclick = () => { if (confirm("確定清除所有欄位？")) { state = freshState(); renderAll(); window.scrollTo(0,0); } };
 
 let quoteText = "";
-$("#copy").onclick = async () => {
-  if (!quoteText) { toast("目前沒有可複製的報價單"); return; }
-  if (window.AndroidApp) { AndroidApp.copy(quoteText); toast("已複製報價單"); return; }
-  try { await navigator.clipboard.writeText(quoteText); toast("已複製報價單"); }
+async function copyQuote() {
+  if (!quoteText) { toast("目前沒有可複製的報價單"); return false; }
+  if (window.AndroidApp) { AndroidApp.copy(quoteText); return true; }
+  try { await navigator.clipboard.writeText(quoteText); return true; }
   catch {
     const ta = document.createElement("textarea"); ta.value = quoteText; ta.setAttribute("readonly","");
     ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta);
     ta.select(); ta.setSelectionRange(0, 99999);
-    const ok = document.execCommand("copy"); ta.remove(); toast(ok ? "已複製報價單" : "複製失敗，請長按文字手動複製");
+    const ok = document.execCommand("copy"); ta.remove();
+    if (!ok) toast("複製失敗，請長按文字手動複製");
+    return ok;
   }
-};
+}
+$("#copy").onclick = async () => { if (await copyQuote()) toast("已複製報價明細"); };
+// 複製後開啟手機的 Meta Business Suite
+$("#copyOpen").onclick = async () => { if (await copyQuote()) { toast("已複製，請在私訊貼上"); setTimeout(() => { location.href = "fb-biz://"; }, 300); } };
 function toast(s) { const t = $("#toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1600); }
 
 // ── 計算與報價單 ──
@@ -1011,7 +1012,6 @@ function quote(data, r) {
 
 function update() {
   recUI(); svcUI();
-  save();
   quoteText = "";
   const out = $("#result");
   const ci = state.checkin, co = state.checkout;
@@ -1040,8 +1040,7 @@ function update() {
       <div class="r fin"><span>最終金額</span><b>NT$ ${r.final}</b></div>
       <p class="hint" style="margin-top:4px">整筆訂單（住宿＋服務）合計 ${r.total_before_rounding} 元，最後一次四捨五入至十位數。</p>
     </div>
-    <pre>${esc(quoteText)}</pre>
-    <details class="more"><summary>計算細節</summary><ul>${r.bird_roles.map(s => `<li>${esc(s)}</li>`).join("")}${r.notes.map(s => `<li>${esc(s)}</li>`).join("")}</ul></details>`;
+    <pre>${esc(quoteText)}</pre>`;
 }
 
 renderAll();

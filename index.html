@@ -134,7 +134,7 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
   </div>
   <div class="divider"></div>
   <label class="check"><input type="checkbox" id="selfCage"> 客人自備鳥籠</label>
-  <label class="check"><input type="checkbox" id="earlyPaid" checked> 早鳥95折</label>
+  <label class="check"><input type="checkbox" id="earlyPaid" checked> <span>早鳥95折<span class="hint" style="display:block;margin:0">1/4 前預約並付清（過年訂單）</span></span></label>
   <label class="check"><input type="checkbox" id="defaultSolo"> 報價單註明「預設分籠」</label>
 </section>
 
@@ -152,13 +152,13 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
 </details>
 
 <section>
-  <h2>客製化服務（不打折）</h2>
+  <h2>客製化服務（不參加優惠）</h2>
   <div id="services"></div>
   <button class="btn add" id="addService">＋ 新增服務</button>
 </section>
 
 <section>
-  <h2>人工接待（有說才加）</h2>
+  <h2>超時人工接待</h2>
   <div id="receptions"></div>
   <button class="btn add" id="addReception">＋ 新增人工接待</button>
 </section>
@@ -700,7 +700,7 @@ function freshState() {
 try { state = JSON.parse(localStorage.getItem(STORE)) || freshState(); } catch { state = freshState(); }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
 
-$("#cnyLabel").textContent = `過年 ${CFG.CNY_NIGHTS_START.slice(5).replace("-","/")}–${CFG.CNY_NIGHTS_END.slice(5).replace("-","/")} 晚加 ${CFG.CNY_SURCHARGE}`;
+$("#cnyLabel").textContent = `過年 ${CFG.CNY_NIGHTS_START.replace(/-/g,"/")}-${CFG.CNY_NIGHTS_END.slice(5).replace("-","/")}每晚加${CFG.CNY_SURCHARGE}元`;
 
 // ── 畫面渲染 ──
 function speciesOptions(sel) {
@@ -933,7 +933,7 @@ function quote(data, r) {
     }
     if (r.includes_cny) desc.push(`過年中所有鳥寶加價${CFG.CNY_SURCHARGE}元後享${zhe(Math.round(+r.cny_night_factor*100))}${+r.cny_night_factor<1?"優惠":""}`);
   }
-  L.push(`優惠條件：${desc.join("；")}（優惠採用加法計算）`);
+  L.push(`優惠條件：${desc.join("；")}${r.discount === "0" ? "" : "（優惠採用加法計算）"}`);
   L.push("---");
   L.push(data.services.length ? r.full_formula : r.lodging_formula);
   L.push(`四捨五入後${data.services.length ? "總" : "住宿"}費用為${x.final}元`);

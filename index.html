@@ -46,6 +46,7 @@ input:focus,select:focus{border-color:var(--accent)}
 input[type=date]{-webkit-appearance:none;appearance:none;min-height:42px;background:var(--soft);border-color:rgba(40,34,27,.10)}
 input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ot{font-size:15px;font-weight:700;color:var(--brown)}
 .check{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:15px;font-weight:400;color:var(--ink);margin:0}
 .item{background:var(--soft);border:1px solid rgba(40,34,27,.10);border-radius:12px;padding:12px;margin-bottom:10px;position:relative}
 .item .del{position:absolute;top:8px;right:6px;width:30px;height:30px;border:0;background:none;color:var(--ink-muted);font-size:20px;line-height:1}
@@ -135,9 +136,9 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
     <label class="check"><input type="radio" name="ls" value="no"> 不給予（照一般規則）</label>
   </div>
   <div class="divider"></div>
-  <label class="check"><input type="checkbox" id="selfCage"> <span>客人自備鳥籠<span class="hint" id="selfHint" style="display:block;margin:0"></span></span></label>
-  <label class="check"><input type="checkbox" id="earlyPaid" checked> <span>早鳥優惠<span class="hint" id="earlyHint" style="display:block;margin:0"></span></span></label>
-  <label class="check"><input type="checkbox" id="defaultSolo"> 報價單註明「預設分籠」</label>
+  <label class="check"><input type="checkbox" id="selfCage"> <span><span class="ot">客人自備鳥籠</span><span class="hint" id="selfHint" style="display:block;margin:0"></span></span></label>
+  <label class="check"><input type="checkbox" id="earlyPaid" checked> <span><span class="ot">早鳥優惠</span><span class="hint" id="earlyHint" style="display:block;margin:0"></span></span></label>
+  <label class="check"><input type="checkbox" id="defaultSolo"> <span class="ot">報價單註明「預設分籠」</span></label>
 </section>
 
 <section>

@@ -87,11 +87,28 @@ details.more ul{margin:6px 0;padding-left:20px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 72px);transform:translateX(-50%);background:var(--brown);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .hidden{display:none}
+/* 訊息判讀 */
+textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rgba(40,34,27,.10)}
+.got{border-color:#6B8F4E !important;background:#F3F7EC !important}
+.miss{border-color:var(--accent) !important;background:var(--warn-bg) !important}
+.msg.ok{background:#F3F7EC;border:1px solid rgba(107,143,78,.35);color:#3F5A2B}
+.msg ul{margin:4px 0 0;padding-left:20px}
+.pet{font-size:15px;font-weight:700;color:var(--brown);margin:0 36px 6px 0;line-height:1.4}
 </style>
 </head>
 <body>
 <header><img src="logo.png" alt="鸚鵡客棧"><div class="t"><h1>鸚鵡計算機</h1><small>住宿報價 · <span id="cnyLabel"></span></small></div></header>
 <main>
+
+<section>
+  <h2>貼上客人訊息</h2>
+  <textarea id="paste" placeholder="把客人回覆的訊息整段貼在這裡，按「自動填入」"></textarea>
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <button class="btn primary" id="parseBtn" style="flex:1">自動填入</button>
+    <button class="btn" id="pasteClear">清空</button>
+  </div>
+  <div id="parseMsg"></div>
+</section>
 
 <section>
   <h2>客人資料</h2>
@@ -117,14 +134,14 @@ details.more ul{margin:6px 0;padding-left:20px}
   </div>
   <div class="divider"></div>
   <label class="check"><input type="checkbox" id="selfCage"> 客人自備鳥籠</label>
-  <label class="check"><input type="checkbox" id="earlyPaid" checked> 早鳥：1/4 前預約並付清（過年訂單）</label>
+  <label class="check"><input type="checkbox" id="earlyPaid" checked> 早鳥95折</label>
+  <label class="check"><input type="checkbox" id="defaultSolo"> 報價單註明「預設分籠」</label>
 </section>
 
 <section>
   <h2>鳥寶</h2>
   <div id="birds"></div>
   <button class="btn add" id="addBird">＋ 新增鳥寶</button>
-  <label class="check" style="margin-top:8px"><input type="checkbox" id="defaultSolo"> 客人未說明同籠（報價單註明「預設分籠」）</label>
   <p class="hint">同一籠的鳥選同一個籠號；分籠的鳥選「分籠」。</p>
 </section>
 
@@ -387,6 +404,285 @@ const SERVICES = [
   {name:"其他", price:0, unit:"", daily:false},
 ];
 const CAGES = ["分籠","A籠","B籠","C籠","D籠","E籠"];
+
+// ── 訊息判讀：把客人傳的文字拆成各欄位 ──
+const CITY_DIST = {
+  "台北市":"中正 大同 中山 松山 大安 萬華 信義 士林 北投 內湖 南港 文山",
+  "新北市":"板橋 三重 中和 永和 新莊 新店 樹林 鶯歌 三峽 淡水 汐止 瑞芳 土城 蘆洲 五股 泰山 林口 深坑 石碇 坪林 三芝 石門 八里 平溪 雙溪 貢寮 金山 萬里 烏來",
+  "基隆市":"仁愛 信義 中正 中山 安樂 暖暖 七堵",
+  "桃園市":"桃園 中壢 大溪 楊梅 蘆竹 大園 龜山 八德 龍潭 平鎮 新屋 觀音 復興",
+  "新竹市":"東區 北區 香山",
+  "新竹縣":"竹北市 竹東鎮 新埔鎮 關西鎮 湖口鄉 新豐鄉 芎林鄉 橫山鄉 北埔鄉 寶山鄉 峨眉鄉 尖石鄉 五峰鄉",
+  "苗栗縣":"苗栗市 頭份市 苑裡鎮 通霄鎮 竹南鎮 後龍鎮 卓蘭鎮 大湖鄉 公館鄉 銅鑼鄉 南庄鄉 頭屋鄉 三義鄉 西湖鄉 造橋鄉 三灣鄉 獅潭鄉 泰安鄉",
+  "台中市":"中區 東區 南區 西區 北區 北屯 西屯 南屯 太平 大里 霧峰 烏日 豐原 后里 石岡 東勢 和平 新社 潭子 大雅 神岡 大肚 沙鹿 龍井 梧棲 清水 大甲 外埔 大安",
+  "彰化縣":"彰化市 員林市 和美鎮 鹿港鎮 溪湖鎮 二林鎮 田中鎮 北斗鎮 花壇鄉 芬園鄉 大村鄉 永靖鄉 伸港鄉 線西鄉 福興鄉 秀水鄉 埔心鄉 埔鹽鄉 大城鄉 芳苑鄉 竹塘鄉 社頭鄉 二水鄉 田尾鄉 埤頭鄉 溪州鄉",
+  "南投縣":"南投市 埔里鎮 草屯鎮 竹山鎮 集集鎮 名間鄉 鹿谷鄉 中寮鄉 魚池鄉 國姓鄉 水里鄉 信義鄉 仁愛鄉",
+  "雲林縣":"斗六市 斗南鎮 虎尾鎮 西螺鎮 土庫鎮 北港鎮 古坑鄉 大埤鄉 莿桐鄉 林內鄉 二崙鄉 崙背鄉 麥寮鄉 東勢鄉 褒忠鄉 台西鄉 元長鄉 四湖鄉 口湖鄉 水林鄉",
+  "嘉義市":"東區 西區",
+  "嘉義縣":"太保市 朴子市 布袋鎮 大林鎮 民雄鄉 溪口鄉 新港鄉 六腳鄉 東石鄉 義竹鄉 鹿草鄉 水上鄉 中埔鄉 竹崎鄉 梅山鄉 番路鄉 大埔鄉 阿里山鄉",
+  "台南市":"中西 東區 南區 北區 安平 安南 永康 歸仁 新化 左鎮 玉井 楠西 南化 仁德 關廟 龍崎 官田 麻豆 佳里 西港 七股 將軍 學甲 北門 新營 後壁 白河 東山 六甲 下營 柳營 鹽水 善化 大內 山上 新市 安定",
+  "高雄市":"楠梓 左營 鼓山 三民 鹽埕 前金 新興 苓雅 前鎮 旗津 小港 鳳山 大寮 鳥松 林園 仁武 大樹 大社 岡山 路竹 橋頭 梓官 彌陀 永安 燕巢 田寮 阿蓮 茄萣 湖內 旗山 美濃 內門 杉林 甲仙 六龜 茂林 桃源 那瑪夏",
+  "屏東縣":"屏東市 潮州鎮 東港鎮 恆春鎮 萬丹鄉 長治鄉 麟洛鄉 九如鄉 里港鄉 鹽埔鄉 高樹鄉 萬巒鄉 內埔鄉 竹田鄉 新埤鄉 枋寮鄉 新園鄉 崁頂鄉 林邊鄉 南州鄉 佳冬鄉 琉球鄉 車城鄉 滿州鄉 枋山鄉 三地門鄉 霧台鄉 瑪家鄉 泰武鄉 來義鄉 春日鄉 獅子鄉 牡丹鄉",
+  "宜蘭縣":"宜蘭市 羅東鎮 蘇澳鎮 頭城鎮 礁溪鄉 壯圍鄉 員山鄉 冬山鄉 五結鄉 三星鄉 大同鄉 南澳鄉",
+  "花蓮縣":"花蓮市 鳳林鎮 玉里鎮 新城鄉 吉安鄉 壽豐鄉 光復鄉 豐濱鄉 瑞穗鄉 富里鄉 秀林鄉 萬榮鄉 卓溪鄉",
+  "台東縣":"台東市 成功鎮 關山鎮 卑南鄉 大武鄉 太麻里鄉 東河鄉 長濱鄉 鹿野鄉 池上鄉 綠島鄉 延平鄉 海端鄉 達仁鄉 金峰鄉 蘭嶼鄉",
+  "澎湖縣":"馬公市 湖西鄉 白沙鄉 西嶼鄉 望安鄉 七美鄉",
+  "金門縣":"金城鎮 金湖鎮 金沙鎮 金寧鄉 烈嶼鄉 烏坵鄉",
+  "連江縣":"南竿鄉 北竿鄉 莒光鄉 東引鄉",
+};
+const DIST = [];
+for (const [city, s] of Object.entries(CITY_DIST)) for (let d of s.split(" ")) {
+  if (!/[區鄉鎮市]$/.test(d)) d += "區";
+  DIST.push({ city, full: d, base: d.slice(0, -1) });
+}
+function areaNorm(raw) {
+  const t = raw.replace(/臺/g, "台").replace(/\s/g, "");
+  if (!t) return null;
+  const cities = Object.keys(CITY_DIST);
+  const distIn = (cs, rest, base = true) => {
+    const hits = DIST.filter(d => cs.includes(d.city) && (rest.startsWith(d.full) || (base && d.base.length >= 2 && rest.startsWith(d.base))));
+    const L = Math.max(0, ...hits.map(h => h.full.length)); return hits.filter(h => h.full.length === L);
+  };
+  const pick = hits => {
+    const cs = [...new Set(hits.map(h => h.city))];
+    if (cs.length === 1) return { value: hits[0].city + hits[0].full, ok: true };
+    return { value: t, ok: false, msg: `「${t}」在 ${cs.join("、")} 都有，請補上縣市` };
+  };
+  let city = cities.find(c => t.startsWith(c));
+  if (city) {
+    const rest = t.slice(city.length), h = distIn([city], rest);
+    if (h.length) return { value: city + h[0].full, ok: true };
+    return rest ? { value: t, ok: true } : { value: city, ok: false, msg: "地區只有縣市，沒有寫區" };
+  }
+  let h = distIn(cities, t, false);
+  if (h.length) return pick(h);
+  const cs = cities.filter(c => t.startsWith(c.slice(0, 2)));
+  if (cs.length) {
+    const rest = t.slice(2).replace(/^[市縣]/, "");
+    h = distIn(cs, rest);
+    if (h.length) return pick(h);
+    if (cs.length === 1) return rest ? { value: cs[0] + rest, ok: true } : { value: cs[0], ok: false, msg: "地區只有縣市，沒有寫區" };
+  }
+  h = distIn(cities, t);
+  if (h.length) return pick(h);
+  return { value: t, ok: false, msg: `看不出「${t}」是哪個縣市區，請確認` };
+}
+
+// 品種別名（長的優先比對）
+const SP_ALIAS = new Map();
+for (const list of Object.values(SPECIES)) for (const n of list) {
+  SP_ALIAS.set(n.replace(/（.*?）/, ""), n);
+  const p = n.match(/（(.*?)）/); if (p) SP_ALIAS.set(p[1], n);
+}
+for (const [a, n] of Object.entries({ "雞尾鸚鵡":"玄鳳","雞尾":"玄鳳","僧帽":"和尚","愛情鳥":"牡丹","非洲灰":"灰鸚鵡","灰鸚":"灰鸚鵡",
+  "太陽錐尾":"小太陽","塞鸚":"塞內加爾","金頭凱克":"凱克","黑頭凱克":"凱克","戈芬":"戈芬氏（小白）","杜可波":"杜可波氏（杜波）",
+  "賈丁":"賈丁氏","派翁尼斯":"P屬（派翁尼斯）","大巴丹":"葵花鳳頭（大巴丹）","葵花":"葵花鳳頭（大巴丹）","雨傘巴丹":"白鳳頭（雨傘巴丹）",
+  "雨傘":"白鳳頭（雨傘巴丹）","摩鹿加":"鮭色鳳頭（摩鹿加）","珍珠鳥":"斑胸草雀（珍珠鳥）","鴿":"鴿子","鴨":"鴨子" })) SP_ALIAS.set(a, n);
+const ALIASES = [...SP_ALIAS.keys()].sort((a, b) => b.length - a.length);
+// 這些詞也很像寵物名字，在名字清單裡單獨出現時當名字
+const RISKY = new Set(["小白","雞","鴨","鴿","鴨子","鴿子","八哥","文鳥","粉巴","杜波","鸚哥","葵花","雨傘"]);
+const spStart = s => { const a = ALIASES.find(a => s.startsWith(a)); return a ? { a, sp: SP_ALIAS.get(a) } : null; };
+const spIn = s => { const a = ALIASES.find(a => s.includes(a)); return a ? { a, sp: SP_ALIAS.get(a) } : null; };
+
+function parseDates(t, today) {
+  const s = t.replace(/(\d)\s*月\s*(\d)/g, "$1/$2").replace(/(\d)\s*[日號]/g, "$1").replace(/(\d)\.(\d)/g, "$1/$2");
+  const D1 = String.raw`(?:(\d{3,4})\/)?(\d{1,2})\/(\d{1,2})`;
+  let m = s.match(new RegExp(D1 + String.raw`\s*(?:-|至|到)\s*(?:(?:(\d{3,4})\/)?(\d{1,2})\/)?(\d{1,2})(?!\d)`));
+  let y1, m1, d1, y2, m2, d2;
+  if (m) [, y1, m1, d1, y2, m2, d2] = m;
+  else {
+    const all = [...s.matchAll(new RegExp(D1, "g"))];
+    if (!all.length) return null;
+    [, y1, m1, d1] = all[0];
+    if (all.length > 1) [, y2, m2, d2] = all[1]; else return { checkin: null, single: true, y1, m1, d1 };
+  }
+  const yr = y => y == null ? null : (+y < 1000 ? +y + 1911 : +y);
+  m1 = +m1; d1 = +d1; d2 = +d2; m2 = m2 == null ? null : +m2;
+  if (!(m1 >= 1 && m1 <= 12 && d1 >= 1 && d1 <= 31 && d2 >= 1 && d2 <= 31 && (m2 == null || (m2 >= 1 && m2 <= 12)))) return null;
+  const mk = (y, mo, d) => new Date(y, mo - 1, d);
+  let start = mk(yr(y1) ?? today.getFullYear(), m1, d1);
+  if (y1 == null) { const lim = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7); if (start < lim) start = mk(today.getFullYear() + 1, m1, d1); }
+  const ey = yr(y2) ?? start.getFullYear();
+  let end = mk(ey, m2 ?? (d2 < d1 ? m1 + 1 : m1), d2);
+  if (y2 == null && end <= start) end = mk(ey + 1, m2 ?? m1, d2);
+  return { checkin: iso(start), checkout: iso(end) };
+}
+
+const LABEL_RE = /姓名|名字|稱呼|電話|手機|聯絡|地區|居住|住址|地址|區域|品種|鳥種|鳥寶|數量|日期|期間|時間|入住|原因|目的|事由/;
+const SAME_RE = /同籠|同一籠|一籠|一起|同住/, SOLO_RE = /不同籠|不要同籠|不用同籠|不同住|分籠|分開|各自|單獨/;
+const CN_NUM = { 一:1, 二:2, 兩:2, 三:3, 四:4, 五:5, 六:6, 七:7, 八:8, 九:9, 十:10 };
+const PHONE_RE = /09\d{2}[- ]?\d{3}[- ]?\d{3}/;
+function stripLabel(s) {
+  const m = s.match(/^([^:]{1,12}):\s*(.*)$/);
+  return m && LABEL_RE.test(m[1]) && !spIn(m[1]) ? m[2] : s;
+}
+
+function parseBirds(lines, inSection, warns) {
+  const birds = [], cageTexts = [], headers = [];
+  let cur = null, expectCage = false;
+  const unnamedNo = {};
+  const addBird = (sp, pet) => {
+    const b = sp.custom != null
+      ? { sp: "__custom", custom: sp.custom, price: 0, qty: 1, cage: "分籠", pet }
+      : { sp: sp.sp, custom: "", price: PRICE_OF[sp.sp], qty: 1, cage: "分籠", pet };
+    birds.push(b); cur.n++; return birds.length - 1;
+  };
+  const rest = (txt) => {
+    txt = txt.replace(/^\s*鸚鵡/, "").replace(/^[\s:,，、\-]+/, "").trim();
+    const shortName = cur.custom != null ? cur.custom : cur.sp.replace(/（.*?）/, "");
+    const cm = txt.match(/[x×*]\s*(\d+)|(\d+|[一二兩三四五六七八九十])\s*隻/);
+    let names = (cm ? txt.replace(cm[0], " ") : txt).split(/[、,，\/;；\s]+/).map(s => s.replace(/^[:：\-]+|[:：]+$/g, "").trim())
+      .filter(s => s && s.length <= 10 && !/^(各|共|總共|隻)$/.test(s));
+    const added = [];
+    if (cm) {
+      const n = cm[1] ? +cm[1] : (CN_NUM[cm[2]] || +cm[2]);
+      if (names.length === n) names.forEach(p => added.push(addBird(cur, p)));
+      else for (let k = 0; k < n; k++) { unnamedNo[shortName] = (unnamedNo[shortName] || 0) + 1; added.push(addBird(cur, `${shortName} ${unnamedNo[shortName]}`)); }
+    } else names.forEach(p => added.push(addBird(cur, p)));
+    return added;
+  };
+  const header = sp => { cur = { ...sp, n: 0 }; headers.push(cur); };
+  for (const raw of lines) {
+    let ln = raw.replace(/^[-•·*●○◆▪>]+\s*/, "").trim();
+    if (!ln) { cur = null; continue; }
+    if (expectCage) { expectCage = false; cageTexts.push(ln); continue; }
+    let m = ln.match(/^([^:]{1,14}):\s*(.*)$/);
+    if (m && /籠/.test(m[1]) && !spIn(m[1])) { if (m[2]) cageTexts.push(m[2]); else expectCage = true; cur = null; continue; }
+    if (m && LABEL_RE.test(m[1]) && !spIn(m[1])) { ln = m[2].trim(); if (!ln) continue; m = ln.match(/^([^:]{1,14}):\s*(.*)$/); }
+    // 行內有同籠／分籠字樣：先把那段拿掉再判讀鳥，最後再處理籠位
+    let cageNote = null;
+    if (SAME_RE.test(ln) || SOLO_RE.test(ln)) {
+      const cleaned = ln.replace(/[（(][^）)]*[）)]/g, s => (SAME_RE.test(s) || SOLO_RE.test(s)) ? " " : s).trim();
+      const startsSp = (m && spIn(m[1])) || spStart(cleaned);
+      if (cleaned === ln && !startsSp) { cageTexts.push(ln); continue; }
+      cageNote = ln; ln = cleaned; m = ln.match(/^([^:]{1,14}):\s*(.*)$/);
+      if (!ln) { cageTexts.push(cageNote); continue; }
+    }
+    let added = null;
+    if (m) {
+      const sp = spIn(m[1]);
+      if (sp) { header(sp); added = rest(m[2]); }
+      else if (inSection && m[1].length <= 8) { header({ custom: m[1] }); added = rest(m[2]); }
+      else { cur = null; continue; }
+      cur.open = !added.length;
+    } else {
+      const sp = spStart(ln);
+      if (sp && !(cur && cur.open && RISKY.has(sp.a) && ln === sp.a)) { header(sp); added = rest(ln.slice(sp.a.length)); cur.open = !added.length; }
+      else if (cur && cur.open && !/\d|:/.test(ln) && !LABEL_RE.test(ln)) added = rest(ln);
+      else { cur = null; continue; }
+    }
+    if (cageNote) {
+      if (SOLO_RE.test(cageNote)) cageTexts.push(cageNote);
+      else if (added.length >= 2) cageTexts.push({ idx: added });
+      else cageTexts.push(cageNote);
+    }
+  }
+  for (const h of headers) if (h.n === 0) {
+    cur = h; const name = h.custom != null ? h.custom : h.sp.replace(/（.*?）/, "");
+    addBird(h, ""); warns.push(`${name}沒寫幾隻，先算 1 隻`);
+  }
+  if (birds.some(b => b.sp === "__custom")) warns.push(`品種清單裡沒有「${[...new Set(birds.filter(b => b.sp === "__custom").map(b => b.custom))].join("、")}」，請填每晚價格`);
+  return { birds, cageTexts };
+}
+
+function resolveCages(birds, cageTexts, warns) {
+  const groups = []; let solo = false, asked = false;
+  for (const c of cageTexts) {
+    if (c.idx) { groups.push(c.idx); continue; }
+    if (/[?？]|怎麼|如何|哪/.test(c)) { asked = true; continue; }
+    for (const part of c.split(/[，,。;；]/)) {
+      if (SOLO_RE.test(part)) { solo = true; continue; }
+      if (!SAME_RE.test(part)) continue;
+      let idx = birds.map((_, i) => i).filter(i => birds[i].pet && part.includes(birds[i].pet));
+      if (!idx.length) { const sp = spIn(part); if (sp) idx = birds.map((_, i) => i).filter(i => birds[i].sp === sp.sp); }
+      if (idx.length >= 2) groups.push(idx);
+      else if (idx.length === 1) warns.push(`「${part.trim()}」看不出${birds[idx[0]].pet}要跟誰同籠，請手動選籠位`);
+      else if (birds.length >= 2) { groups.push(birds.map((_, i) => i)); warns.push("客人只寫「同籠」沒說哪幾隻，先全部放 A 籠，請確認"); }
+    }
+  }
+  // 合併有重疊的同籠組
+  const merged = [];
+  for (const g of groups) {
+    let s = new Set(g);
+    for (let k = merged.length - 1; k >= 0; k--) if ([...merged[k]].some(i => s.has(i))) { s = new Set([...s, ...merged[k]]); merged.splice(k, 1); }
+    merged.push(s);
+  }
+  merged.sort((a, b) => Math.min(...a) - Math.min(...b));
+  merged.forEach((g, k) => {
+    if (k < 5) for (const i of g) birds[i].cage = CAGES[k + 1];
+    else warns.push("同籠超過 5 組，多出來的請手動選籠位");
+  });
+  return !merged.length && !solo;
+}
+
+function parseMessage(rawText, today) {
+  const warns = [];
+  const t = rawText.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/／/g, "/").replace(/：/g, ":").replace(/[－–—～~〜]/g, "-").replace(/臺/g, "台")
+    .replace(/\r/g, "").replace(/[ \t　]+/g, " ");
+  const lines = t.split("\n").map(s => s.trim());
+  const secs = []; let cs = null;
+  for (const ln of lines) {
+    const m = ln.match(/^([1-9])\s*[、.．)）]\s*(.*)$/);
+    if (m) { cs = { n: +m[1], lines: [] }; secs.push(cs); if (m[2]) cs.lines.push(m[2]); }
+    else if (cs) cs.lines.push(ln);
+  }
+  const useSec = secs.length >= 2;
+  const sec = n => (secs.find(s => s.n === n) || { lines: [] }).lines;
+  const firstText = ls => ls.map(stripLabel).map(s => s.trim()).find(s => s) || "";
+  const r = { name: "", phone: "", area: "", reason: "", checkin: "", checkout: "", selfCage: false, warns };
+
+  const pm = t.match(PHONE_RE);
+  if (pm) r.phone = pm[0].replace(/\D/g, ""); else warns.push("找不到手機號碼");
+
+  const lab = t.match(/(?:姓名|名字|稱呼)\s*:?\s*([^\n:,，、0-9]{1,12})/);
+  const nameFrom = l => { l = stripLabel(l).replace(new RegExp(PHONE_RE.source, "g"), " ").replace(/[,，、:;；()（）]/g, " ").replace(/\s+/g, " ").trim();
+    return l && l.length <= 12 && !/\d/.test(l) && !spStart(l) ? l : ""; };
+  if (lab) r.name = lab[1].trim();
+  else if (useSec) { for (const l of sec(1)) if ((r.name = nameFrom(l))) break; }
+  else {
+    const i = lines.findIndex(l => PHONE_RE.test(l));
+    if (i >= 0) for (const j of [i, i - 1, i + 1]) {
+      const l = lines[j]; if (l == null || (j !== i && l.length > 6)) continue;
+      if ((r.name = nameFrom(l))) break;
+    }
+  }
+  if (!r.name) warns.push("找不到顧客姓名");
+
+  let areaRaw = "";
+  const al = t.match(/(?:地區|居住|住址|地址|住在)\s*:?\s*([^\n]+)/);
+  if (al) areaRaw = al[1];
+  else if (useSec) areaRaw = firstText(sec(2));
+  else areaRaw = lines.find(l => l.length <= 12 && /[市縣區鄉鎮]/.test(l) && areaNorm(l)?.ok && !PHONE_RE.test(l) && !spStart(l)) || "";
+  const an = areaRaw ? areaNorm(areaRaw) : null;
+  if (an) { r.area = an.value; r.areaOk = an.ok; if (!an.ok) warns.push(an.msg); } else warns.push("找不到居住地區");
+
+  const dt = parseDates(t, today);
+  if (dt && dt.checkin) { r.checkin = dt.checkin; r.checkout = dt.checkout; }
+  else warns.push(dt && dt.single ? "只找到一個日期，請手動選離宿日" : "找不到住宿日期");
+
+  const rl = t.match(/(?:原因|目的|事由)\s*:?\s*([^\n]+)/);
+  if (rl) r.reason = rl[1].trim();
+  else if (useSec) r.reason = sec(5).map(stripLabel).map(s => s.trim()).filter(Boolean).join("、");
+  else { const k = t.match(/出國|出差|旅遊|旅行|返鄉|回老家|過年|住院|搬家|裝潢|工作/); if (k) r.reason = k[0]; }
+  if (!r.reason) warns.push("找不到住宿原因");
+
+  // 鳥寶：有編號就挑品種最多的那段，沒有就整段
+  let birdLines = lines;
+  if (useSec) {
+    const score = s => s.lines.filter(l => { const m = l.match(/^([^:]{1,14}):/); return (m && spIn(m[1])) || spStart(l); }).length;
+    const best = secs.reduce((a, b) => score(b) > score(a) ? b : a, secs[0]);
+    if (score(best) > 0) birdLines = best.lines;
+  }
+  const bp = parseBirds(birdLines, birdLines !== lines, warns);
+  if (birdLines !== lines) for (const l of lines) if (!birdLines.includes(l) && /籠/.test(l)) bp.cageTexts.push(stripLabel(l));
+  if (!bp.birds.length) warns.push("找不到鳥寶品種，請手動新增");
+  r.birds = bp.birds;
+  r.defaultSolo = resolveCages(r.birds, bp.cageTexts, warns);
+  r.selfCage = /自備.{0,2}籠|自己的籠|自己帶籠|自帶.{0,2}籠/.test(t);
+  return r;
+}
+// ── 判讀結束 ──
 const STORE = "parrot-calc-v1";
 
 const $ = s => document.querySelector(s);
@@ -418,6 +714,7 @@ function renderBirds() {
   $("#birds").innerHTML = state.birds.map((b, i) => `
     <div class="item" data-i="${i}">
       <button class="del" data-del="birds" aria-label="刪除">×</button>
+      ${b.pet ? `<div class="pet">${esc(b.pet)}</div>` : ""}
       <label>品種</label>
       <select data-k="sp" style="width:calc(100% - 34px)">${speciesOptions(b.sp)}</select>
       ${b.sp==="__custom" ? `<div class="grid2"><div><label>名稱</label><input data-k="custom" value="${esc(b.custom)}"></div>
@@ -468,7 +765,28 @@ function renderStatic() {
 function renderAll() { renderStatic(); renderBirds(); renderTasks(); renderServices(); renderReceptions(); update(); }
 
 // ── 事件 ──
-for (const k of ["name","phone","area","reason","checkin","checkout"]) $("#"+k).addEventListener("input", e => { state[k] = e.target.value; update(); });
+for (const k of ["name","phone","area","reason","checkin","checkout"]) $("#"+k).addEventListener("input", e => { state[k] = e.target.value; e.target.classList.remove("got","miss"); update(); });
+
+// ── 貼上訊息自動填入 ──
+$("#pasteClear").onclick = () => { $("#paste").value = ""; $("#parseMsg").innerHTML = ""; $("#paste").focus(); };
+$("#parseBtn").onclick = () => {
+  const text = $("#paste").value.trim();
+  if (!text) { toast("請先貼上客人訊息"); return; }
+  if ((state.name || state.phone) && !confirm("會清掉目前填的客人資料和鳥寶，換成這則訊息的內容，確定？")) return;
+  const r = parseMessage(text, new Date());
+  const early = state.earlyPaid;
+  state = freshState(); state.earlyPaid = early;
+  for (const k of ["name","phone","area","reason"]) state[k] = r[k] || "";
+  if (r.checkin) { state.checkin = r.checkin; state.checkout = r.checkout; }
+  state.birds = r.birds; state.defaultSolo = r.defaultSolo; state.selfCage = r.selfCage;
+  renderAll();
+  const okOf = { name: !!r.name, phone: !!r.phone, area: !!r.area && r.areaOk, reason: !!r.reason, checkin: !!r.checkin, checkout: !!r.checkout };
+  for (const [k, ok] of Object.entries(okOf)) { const el = $("#"+k); el.classList.remove("got","miss"); el.classList.add(ok ? "got" : "miss"); }
+  const caged = r.birds.filter(b => b.cage !== "分籠").length;
+  const sum = `已填入：${r.birds.length} 隻鳥寶` + (caged ? `（${caged} 隻同籠）` : r.defaultSolo ? "（客人未說明同籠，預設分籠）" : "（分籠）") + (r.selfCage ? "、自備鳥籠" : "");
+  $("#parseMsg").innerHTML = `<div class="msg ok">${esc(sum)}。綠框是抓到的，紅框請手動補，送出前請再核對一次。</div>` +
+    (r.warns.length ? `<div class="msg err">需要確認：<ul>${r.warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "");
+};
 $("#selfCage").addEventListener("change", e => { state.selfCage = e.target.checked; update(); });
 $("#earlyPaid").addEventListener("change", e => { state.earlyPaid = e.target.checked; update(); });
 $("#defaultSolo").addEventListener("change", e => { state.defaultSolo = e.target.checked; update(); });

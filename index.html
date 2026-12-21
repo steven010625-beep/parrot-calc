@@ -8,69 +8,89 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="鸚鵡計算機">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#2f7d5b">
+<meta name="theme-color" content="#F6F1E6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="icon" type="image/png" href="logo.png">
 <style>
+/* 配色、字型依鸚鵡客棧官網 DESIGN.md */
 :root{
-  --bg:#f4f1ea; --card:#fffdf8; --ink:#22261f; --muted:#6c7166; --line:#e2ddd0;
-  --accent:#2f7d5b; --accent-ink:#fff; --soft:#e6f1ea; --warn:#b5462f; --warn-bg:#fbe9e4;
-  --field:#fff;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#151713; --card:#1f221d; --ink:#ebeee6; --muted:#9aa093; --line:#33382f;
-    --accent:#5dbb8d; --accent-ink:#0f1a14; --soft:#1f3a2c; --warn:#f08b72; --warn-bg:#3a211b;
-    --field:#272b25;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#151713; --card:#1f221d; --ink:#ebeee6; --muted:#9aa093; --line:#33382f;
-  --accent:#5dbb8d; --accent-ink:#0f1a14; --soft:#1f3a2c; --warn:#f08b72; --warn-bg:#3a211b;
-  --field:#272b25;
+  --canvas:#F6F1E6; --surface:#FFFDF8; --surface-muted:#EDE5D4; --soft:#FAF6EE;
+  --ink:#28221B; --ink-muted:#665C4E; --label:#4A4136; --brown:#3D2B1F;
+  --accent:#B84A2A; --accent-deep:#9E3D21; --accent-bg:#FCF4EE; --chip:#FBF2EC;
+  --line:rgba(40,34,27,.12); --line-in:rgba(40,34,27,.18);
+  --warn:#9B3B1E; --warn-bg:#FDF1EC;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;overflow-x:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;
+body{margin:0;background:var(--canvas);color:var(--ink);
+  font:15px/1.75 "Noto Sans TC","DM Sans",-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
   padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
-header{padding:18px 16px 6px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;max-width:640px;margin:0 auto}
-h1{font-size:22px;margin:0}
-header small{color:var(--muted);font-size:13px}
+::selection{background:rgba(184,74,42,.2)}
+:where(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{max-width:640px;margin:0 auto;padding:18px 16px 4px;display:flex;align-items:center;gap:12px}
+header img{width:52px;height:52px;border-radius:12px;flex:none}
+header .t{min-width:0}
+h1{font-family:"Noto Serif TC",Georgia,serif;font-size:22px;line-height:1.3;margin:0;color:var(--brown);font-weight:700}
+header small{display:block;color:var(--ink-muted);font-size:13px;line-height:1.5}
 main{max-width:640px;margin:0 auto;padding:0 16px}
-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
-h2{font-size:15px;margin:0 0 10px;color:var(--accent);letter-spacing:.02em}
-label{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}
-input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);
-  border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;min-width:0}
-input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-input[type=date]{-webkit-appearance:none;appearance:none;min-height:42px}
-.row{display:flex;gap:8px;align-items:center}
-.check{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:15px;color:var(--ink);margin:0}
-.item{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;position:relative}
-.item .del{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;background:none;color:var(--muted);font-size:20px;line-height:1}
-.item .grid2{margin-top:8px}
-button{font:inherit}
-.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--soft);color:var(--accent);font-weight:600;font-size:15px}
-.btn.primary{background:var(--accent);color:var(--accent-ink)}
-.btn.wide{width:100%}
-.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
-.msg{border-radius:12px;padding:12px;margin:12px 0;font-size:15px}
-.msg.err{background:var(--warn-bg);color:var(--warn)}
-.msg.ask{background:var(--soft);color:var(--ink)}
-.total{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0 10px}
-.total b{font-size:28px;color:var(--accent)}
-pre{white-space:pre-wrap;word-break:break-all;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.6 ui-monospace,Menlo,monospace;margin:0;user-select:text;-webkit-user-select:text}
-details{margin-top:10px;font-size:14px}
-details summary{color:var(--muted)}
-details ul{margin:6px 0;padding-left:20px}
-.sticky{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:8px;margin-top:10px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 70px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+h2{font-size:15px;margin:0 0 10px;color:var(--brown);font-weight:700}
+label{display:block;font-size:13px;font-weight:600;color:var(--label);margin:0 0 6px;line-height:1.4}
+input,select,textarea{font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:#fff;caret-color:var(--accent);
+  border:1px solid var(--line-in);border-radius:12px;padding:9px 12px;width:100%;min-width:0;outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+input[type=date]{-webkit-appearance:none;appearance:none;min-height:42px;background:var(--soft);border-color:rgba(40,34,27,.10)}
+input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.check{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:15px;font-weight:400;color:var(--ink);margin:0}
+.item{background:var(--soft);border:1px solid rgba(40,34,27,.10);border-radius:12px;padding:12px;margin-bottom:10px;position:relative}
+.item .del{position:absolute;top:8px;right:6px;width:30px;height:30px;border:0;background:none;color:var(--ink-muted);font-size:20px;line-height:1}
+.item .grid2{margin-top:10px}
+.divider{border-top:1px solid rgba(40,34,27,.08);margin:10px 0 4px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid rgba(40,34,27,.15);border-radius:12px;padding:10px 16px;background:#fff;color:var(--ink);font-weight:600;font-size:15px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn.primary:active{background:var(--accent-deep)}
+.btn.add{width:100%;border-style:dashed;color:var(--brown)}
+.hint{font-size:13px;color:#6E6253;margin:6px 0 0;line-height:1.5}
+.msg{border-radius:12px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.6}
+.msg.err{background:var(--warn-bg);border:1px solid rgba(201,92,58,.35);color:var(--warn);font-weight:500}
+.msg.ask{background:var(--chip);color:var(--brown)}
+/* 收合區塊（同官網 FoldSection） */
+.fold{padding:0}
+.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;cursor:pointer;border-radius:16px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary .ft{font-size:15px;font-weight:700;color:var(--brown)}
+.fold>summary .fh{display:block;font-size:13px;color:#6E6253;font-weight:400}
+.fold>summary .fr{display:flex;align-items:center;gap:8px;flex:none}
+.chip{background:var(--chip);color:var(--accent);font-size:13px;font-weight:600;border-radius:6px;padding:1px 8px}
+.chev{width:16px;height:16px;transition:transform .3s;color:var(--brown)}
+.fold[open] .chev{transform:rotate(180deg)}
+.fold .body{border-top:1px solid rgba(40,34,27,.08);padding:10px 16px 14px}
+/* 報價結果（同官網試算結果卡） */
+#resultBox{background:var(--accent-bg);border-color:rgba(184,74,42,.3)}
+.sum{background:rgba(255,255,255,.8);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.sum .r{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.sum .r.dis{color:var(--accent)}
+.sum .r.fin{align-items:flex-end;border-top:1px solid rgba(40,34,27,.1);margin-top:6px;padding-top:8px}
+.sum .r.fin span:first-child{font-weight:700;color:var(--brown)}
+.sum .r.fin b{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:var(--accent);font-variant-numeric:tabular-nums}
+pre{white-space:pre-wrap;word-break:break-all;background:#fff;border-radius:12px;padding:12px 14px;font:13.5px/1.75 "Noto Sans TC",-apple-system,sans-serif;color:#3D352C;margin:0;user-select:text;-webkit-user-select:text}
+details.more{margin-top:10px;font-size:13px;color:#6B5443}
+details.more summary{color:var(--ink-muted);font-weight:600}
+details.more ul{margin:6px 0;padding-left:20px}
+.sticky{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:8px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 72px);transform:translateX(-50%);background:var(--brown);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .hidden{display:none}
 </style>
 </head>
 <body>
-<header><h1>🦜 鸚鵡計算機</h1><small id="cnyLabel"></small></header>
+<header><img src="logo.png" alt="鸚鵡客棧"><div class="t"><h1>鸚鵡計算機</h1><small>住宿報價 · <span id="cnyLabel"></span></small></div></header>
 <main>
 
 <section>
@@ -95,34 +115,35 @@ details ul{margin:6px 0;padding-left:20px}
     <label class="check"><input type="radio" name="ls" value="yes"> 給予全單 75 折</label>
     <label class="check"><input type="radio" name="ls" value="no"> 不給予（照一般規則）</label>
   </div>
+  <div class="divider"></div>
+  <label class="check"><input type="checkbox" id="selfCage"> 客人自備鳥籠</label>
+  <label class="check"><input type="checkbox" id="earlyPaid" checked> 早鳥：1/4 前預約並付清（過年訂單）</label>
 </section>
 
 <section>
   <h2>鳥寶</h2>
   <div id="birds"></div>
-  <button class="btn wide" id="addBird">＋ 新增鳥寶</button>
+  <button class="btn add" id="addBird">＋ 新增鳥寶</button>
   <label class="check" style="margin-top:8px"><input type="checkbox" id="defaultSolo"> 客人未說明同籠（報價單註明「預設分籠」）</label>
   <p class="hint">同一籠的鳥選同一個籠號；分籠的鳥選「分籠」。</p>
 </section>
 
-<section>
-  <h2>選項與任務</h2>
-  <label class="check"><input type="checkbox" id="selfCage"> 客人自備鳥籠</label>
-  <label class="check"><input type="checkbox" id="earlyPaid" checked> 早鳥：1/4 前預約並付清（過年訂單）</label>
-  <div style="border-top:1px solid var(--line);margin:8px 0"></div>
-  <div id="tasks"></div>
-</section>
+<details class="fold" id="taskFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
+  <summary><span><span class="ft">活動任務</span><span class="fh">每完成一項折 5%</span></span>
+    <span class="fr"><span class="chip" id="taskChip"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+  <div class="body"><div id="tasks"></div></div>
+</details>
 
 <section>
   <h2>客製化服務（不打折）</h2>
   <div id="services"></div>
-  <button class="btn wide" id="addService">＋ 新增服務</button>
+  <button class="btn add" id="addService">＋ 新增服務</button>
 </section>
 
 <section>
   <h2>人工接待（有說才加）</h2>
   <div id="receptions"></div>
-  <button class="btn wide" id="addReception">＋ 新增人工接待</button>
+  <button class="btn add" id="addReception">＋ 新增人工接待</button>
 </section>
 
 <section id="resultBox">
@@ -132,7 +153,7 @@ details ul{margin:6px 0;padding-left:20px}
 
 <div class="sticky">
   <button class="btn" id="reset">清除重填</button>
-  <button class="btn primary" id="copy" style="flex:1">複製報價單</button>
+  <button class="btn primary" id="copy" style="flex:1">複製報價明細</button>
 </div>
 </main>
 <div class="toast" id="toast"></div>
@@ -409,6 +430,7 @@ function renderBirds() {
 }
 function renderTasks() {
   $("#tasks").innerHTML = TASKS.map(t => `<label class="check"><input type="checkbox" data-task="${t}"${state.tasks.includes(t)?" checked":""}> ${t}（95折）</label>`).join("");
+  taskChip();
 }
 function renderServices() {
   $("#services").innerHTML = state.services.map((s, i) => `
@@ -437,6 +459,7 @@ function renderReceptions() {
       </div>
     </div>`).join("");
 }
+function taskChip() { const c = $("#taskChip"); c.textContent = state.tasks.length ? `已選 ${state.tasks.length} 項・${100 - 5*state.tasks.length}折` : "未選"; }
 function renderStatic() {
   for (const k of ["name","phone","area","reason","checkin","checkout"]) $("#"+k).value = state[k];
   $("#selfCage").checked = state.selfCage; $("#earlyPaid").checked = state.earlyPaid; $("#defaultSolo").checked = state.defaultSolo;
@@ -452,7 +475,7 @@ $("#defaultSolo").addEventListener("change", e => { state.defaultSolo = e.target
 document.querySelectorAll('input[name=ls]').forEach(r => r.addEventListener("change", e => { state.ls = e.target.value; update(); }));
 $("#tasks").addEventListener("change", e => {
   const t = e.target.dataset.task; if (!t) return;
-  state.tasks = TASKS.filter(x => x === t ? e.target.checked : state.tasks.includes(x)); update();
+  state.tasks = TASKS.filter(x => x === t ? e.target.checked : state.tasks.includes(x)); taskChip(); update();
 });
 function listHandler(listName, onChange) {
   const box = $("#" + listName);
@@ -629,10 +652,14 @@ function update() {
 
   quoteText = quote(data, r);
   out.innerHTML = `
-    <div class="total"><span>最終金額</span><b>${r.final} 元</b></div>
-    <div class="hint" style="margin:-6px 0 10px">原價 ${r.list_price}，折抵 ${r.discount}，四捨五入前 ${r.total_before_rounding}</div>
+    <div class="sum">
+      <div class="r"><span>住宿原價</span><span>${r.list_price}</span></div>
+      <div class="r dis"><span>優惠折抵</span><span>${r.discount === "0" ? "0" : "-" + r.discount}</span></div>
+      <div class="r fin"><span>最終金額</span><b>NT$ ${r.final}</b></div>
+      <p class="hint" style="margin-top:4px">四捨五入前 ${r.total_before_rounding} 元</p>
+    </div>
     <pre>${esc(quoteText)}</pre>
-    <details><summary>計算細節</summary><ul>${r.bird_roles.map(s => `<li>${esc(s)}</li>`).join("")}${r.notes.map(s => `<li>${esc(s)}</li>`).join("")}</ul></details>`;
+    <details class="more"><summary>計算細節</summary><ul>${r.bird_roles.map(s => `<li>${esc(s)}</li>`).join("")}${r.notes.map(s => `<li>${esc(s)}</li>`).join("")}</ul></details>`;
 }
 
 renderAll();

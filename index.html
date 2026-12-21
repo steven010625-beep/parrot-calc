@@ -95,6 +95,22 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
 .miss{border-color:var(--accent) !important;background:var(--warn-bg) !important}
 .msg.ok{background:#F3F7EC;border:1px solid rgba(107,143,78,.35);color:#3F5A2B}
 .msg ul{margin:4px 0 0;padding-left:20px}
+/* 客製化服務卡片（同官網） */
+.svgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:600px){.svgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.svc{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;min-width:0}
+.svtop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.svt{min-width:0;font-size:13px;line-height:1.5}
+.svt b{display:block;font-weight:600;color:var(--ink)}
+.svt span{display:block;color:#6B5F50;margin-top:2px}
+.svr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;font-size:13px;color:#6B5F50}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(40,34,27,.15);border-radius:8px;background:#fff;color:var(--ink);padding:0}
+.stp button:disabled{opacity:.3}
+.stp b{width:24px;text-align:center;font-size:13px;font-weight:600;color:var(--ink)}
+.svx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid rgba(40,34,27,.08);margin-top:8px;padding-top:8px;font-size:13px;color:var(--label)}
+.svx select,.svx input{width:auto;font-size:16px;padding:4px 8px;border-radius:8px}
+.svx label{margin:0}
 .pet{font-size:15px;font-weight:700;color:var(--brown);margin:0 36px 6px 0;line-height:1.4}
 </style>
 </head>
@@ -154,12 +170,11 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
   <div class="body"><div id="tasks"></div></div>
 </details>
 
-<section>
-  <h2>客製化服務</h2>
-  <p class="hint" style="margin:-6px 0 10px">選填，不參加優惠</p>
-  <div id="services"></div>
-  <button class="btn add" id="addService">＋ 新增服務</button>
-</section>
+<details class="fold" id="svcFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
+  <summary><span><span class="ft">客製化服務</span><span class="fh">選填，不參加優惠</span></span>
+    <span class="fr"><span class="chip" id="svcChip"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+  <div class="body"><div class="svgrid" id="services"></div></div>
+</details>
 
 <details class="fold" id="recFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
   <summary><span><span class="ft">超時人工接待</span><span class="fh">依當天價格計算、可參加優惠</span></span>
@@ -401,14 +416,15 @@ const PRICE_OF = {};
 for (const [p, list] of Object.entries(SPECIES)) for (const n of list) PRICE_OF[n] = +p;
 const TASKS = ["Google地圖好評","臉書分享指定貼文","臉書公開貼文打卡","IG公開貼文打卡","成功推薦好友入住"];
 const SERVICES = [
-  {name:"保溫箱調節溫度", price:100, unit:"台", daily:true},
-  {name:"鋪設尿布墊", price:100, unit:"籠", daily:false},
-  {name:"單一營養品／點心放置", price:100, unit:"籠", daily:true},
-  {name:"多種營養品／點心放置", price:150, unit:"籠", daily:true},
-  {name:"單一藥品／餵奶", price:100, unit:"隻", daily:true},
-  {name:"多種藥品／餵奶", price:150, unit:"隻", daily:true},
-  {name:"指甲修剪", price:350, unit:"隻", daily:false},
-  {name:"其他", price:0, unit:"", daily:false},
+  // freq：daily 每天／times 指定次數／either 可選；amount＝金額可改（指甲）；custom＝自訂名稱與單價
+  {name:"保溫箱調節溫度", price:100, unit:"台", freq:"daily", desc:"100 元／每台每天・燈光照明免費"},
+  {name:"鋪設尿布墊", price:100, unit:"籠", freq:"times", desc:"100 元／每籠每次"},
+  {name:"單一營養品／點心放置", price:100, unit:"籠", freq:"either", desc:"100 元／每籠每次・需自備備品"},
+  {name:"多種營養品／點心放置", price:150, unit:"籠", freq:"either", desc:"150 元／每籠每次・兩種以上，需自備備品"},
+  {name:"單一藥品／餵奶", price:100, unit:"隻", freq:"either", desc:"100 元／每隻每次・含餵奶，需自備備品"},
+  {name:"多種藥品／餵奶", price:150, unit:"隻", freq:"either", desc:"150 元／每隻每次・兩種以上（含餵奶），需自備備品"},
+  {name:"指甲修剪", price:350, unit:"隻", freq:"once", amount:true, desc:"約 350 元／每隻，價格不固定（與逗號寵物醫院合作）"},
+  {name:"其他", price:0, unit:"", freq:"either", custom:true, desc:"自訂服務名稱與單價"},
 ];
 const CAGES = ["分籠","A籠","B籠","C籠","D籠","E籠"];
 
@@ -702,10 +718,14 @@ function freshState() {
   const t = new Date(), t2 = new Date(); t2.setDate(t.getDate() + 1);
   return { name:"", phone:"", area:"", reason:"", checkin: iso(t), checkout: iso(t2), ls:"",
     birds:[{sp:"和尚", custom:"", price:350, qty:1, cage:"分籠"}], defaultSolo:false,
-    selfCage:false, earlyPaid:true, tasks:[], services:[], rec:{in:0, out:0} };
+    selfCage:false, earlyPaid:true, tasks:[], svc:{}, rec:{in:0, out:0} };
 }
 try { state = JSON.parse(localStorage.getItem(STORE)) || freshState(); } catch { state = freshState(); }
 if (!state.rec) state.rec = {in:0, out:0}; delete state.receptions;
+if (!state.svc) { state.svc = {};  // 舊版 services 陣列轉成每項服務一張卡
+  for (const o of state.services || []) { const key = SERVICES.some(x => x.name === o.name) ? o.name : "其他";
+    state.svc[key] = {count:o.count||1, daily:!!o.daily, times:o.times||1, price:o.price, custom:o.custom||""}; } }
+delete state.services;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
 
 { const md = x => x.slice(5).split("-").map(Number).join("/"); $("#earlyHint").textContent = `1/4 前預約並付清，住宿涵蓋 ${md(CFG.CNY_LATEST_CHECKIN)}-${md(CFG.CNY_EARLIEST_CHECKOUT)} 享 95 折`;
@@ -750,20 +770,33 @@ function renderTasks() {
   $("#tasks").innerHTML = TASKS.map(t => `<label class="check"><input type="checkbox" data-task="${t}"${state.tasks.includes(t)?" checked":""}> ${t}（95折）</label>`).join("");
   taskChip();
 }
+const ICON = d => `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${d}"/></svg>`;
+const stepper = (v, k, min) => `<span class="stp"><button type="button" data-step="-1" data-k="${k}" aria-label="減少"${v <= min ? " disabled" : ""}>${ICON("M5 12h14")}</button><b>${v}</b><button type="button" data-step="1" data-k="${k}" aria-label="增加">${ICON("M5 12h14M12 5v14")}</button></span>`;
+const svcOf = o => state.svc[o.name] || {count:0, daily:o.freq === "daily", times:1, price:o.price, custom:""};
+const svcDaily = (o, s) => o.freq === "daily" || (o.freq === "either" && s.daily);
 function renderServices() {
-  $("#services").innerHTML = state.services.map((s, i) => `
-    <div class="item" data-i="${i}">
-      <button class="del" data-del="services" aria-label="刪除">×</button>
-      <label>服務</label>
-      <select data-k="name" style="width:calc(100% - 34px)">${SERVICES.map(o=>`<option${o.name===s.name?" selected":""}>${o.name}</option>`).join("")}</select>
-      ${s.name==="其他" ? `<div style="margin-top:8px"><label>服務名稱</label><input data-k="custom" value="${esc(s.custom||"")}"></div>` : ""}
-      <div class="grid2">
-        <div><label>單價</label><input data-k="price" type="number" inputmode="numeric" value="${s.price}"></div>
-        <div><label>數量（${esc(SERVICES.find(o=>o.name===s.name)?.unit || "隻/籠/台")}）</label><input data-k="count" type="number" inputmode="numeric" min="1" value="${s.count}"></div>
-      </div>
-      <label class="check"><input type="checkbox" data-k="daily"${s.daily?" checked":""}> 每天執行（晚數＋1 天）</label>
-      ${s.daily ? "" : `<div><label>次數</label><input data-k="times" type="number" inputmode="numeric" min="1" value="${s.times}"></div>`}
-    </div>`).join("");
+  $("#services").innerHTML = SERVICES.map((o, i) => {
+    const s = svcOf(o); let extra = "";
+    if (s.count > 0) {
+      const p = [];
+      if (o.custom) p.push(`<label>名稱</label><input data-k="custom" value="${esc(s.custom)}" placeholder="服務名稱" style="flex:1;min-width:120px"><label>單價</label><input data-k="price" type="number" inputmode="numeric" value="${s.price}" style="width:90px">`);
+      if (o.amount) p.push(`<label>每隻預估金額</label><input data-k="price" type="number" inputmode="numeric" step="10" value="${s.price}" style="width:96px"><span>元</span>`);
+      else {
+        if (o.freq === "either") p.push(`<select data-k="daily"><option value="times"${s.daily ? "" : " selected"}>指定次數</option><option value="daily"${s.daily ? " selected" : ""}>每天</option></select>`);
+        p.push(svcDaily(o, s) ? `<span>每天執行，共 <span class="svdays"></span></span>` : `<span style="display:flex;align-items:center;gap:6px">次數 ${stepper(s.times, "times", 1)}</span>`);
+      }
+      extra = `<div class="svx">${p.join("")}</div>`;
+    }
+    return `<div class="svc" data-i="${i}"><div class="svtop"><div class="svt"><b>${o.name}</b><span>${o.desc}</span></div>
+      <div class="svr">${stepper(s.count, "count", 0)}<span>${o.unit ? o.unit + "數" : "數量"}</span></div></div>${extra}</div>`;
+  }).join("");
+  svcUI();
+}
+function svcUI() {
+  const n = SERVICES.filter(o => svcOf(o).count > 0).length;
+  $("#svcChip").textContent = n ? `已選 ${n} 項` : "";
+  const nights = Math.round((Date.parse(state.checkout) - Date.parse(state.checkin)) / 864e5);
+  document.querySelectorAll(".svdays").forEach(e => e.textContent = nights > 0 ? `${nights + 1} 天（晚數＋1）` : "晚數＋1 天");
 }
 function renderReceptions() { $("#recIn").value = String(state.rec.in); $("#recOut").value = String(state.rec.out); recUI(); }
 function recUI() {
@@ -819,7 +852,7 @@ function listHandler(listName, onChange) {
     const i = +item.dataset.i, k = e.target.dataset.k; if (!k) return;
     const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     rerender = onChange(state[listName][i], k, v) || rerender;
-    if (rerender) ({birds:renderBirds, services:renderServices, })[listName]();
+    if (rerender) renderBirds();
     update();
   };
   box.addEventListener("input", e => { if (e.target.tagName === "INPUT" && e.target.type !== "checkbox") handle(e, false); });
@@ -827,7 +860,7 @@ function listHandler(listName, onChange) {
   box.addEventListener("click", e => {
     if (e.target.dataset.del !== listName) return;
     state[listName].splice(+e.target.closest(".item").dataset.i, 1);
-    ({birds:renderBirds, services:renderServices, })[listName](); update();
+    renderBirds(); update();
   });
 }
 listHandler("birds", (b, k, v) => {
@@ -836,18 +869,27 @@ listHandler("birds", (b, k, v) => {
   else if (k === "price") b.price = parseInt(v) || 0;
   else b[k] = v;
 });
-listHandler("services", (s, k, v) => {
-  if (k === "name") { const o = SERVICES.find(o => o.name === v); s.name = v; s.price = o.price; s.daily = o.daily; return true; }
-  if (k === "daily") { s.daily = v; return true; }
-  if (k === "price") s.price = parseInt(v) || 0;
-  else if (k === "count" || k === "times") s[k] = Math.max(1, parseInt(v) || 1);
-  else s[k] = v;
-});
+{ const box = $("#services");
+  const svcAt = el => { const o = SERVICES[+el.closest(".svc").dataset.i]; return [o, state.svc[o.name] ||= svcOf(o)]; };
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button[data-step]"); if (!b) return;
+    const [, s] = svcAt(b), k = b.dataset.k;
+    s[k] = Math.max(k === "times" ? 1 : 0, (s[k] || 0) + +b.dataset.step);
+    renderServices(); update();
+  });
+  box.addEventListener("change", e => {
+    if (e.target.dataset.k !== "daily") return;
+    svcAt(e.target)[1].daily = e.target.value === "daily"; renderServices(); update();
+  });
+  box.addEventListener("input", e => {
+    const k = e.target.dataset.k; if (k !== "price" && k !== "custom") return;
+    svcAt(e.target)[1][k] = k === "price" ? Math.max(0, parseInt(e.target.value) || 0) : e.target.value; update();
+  });
+}
 $("#recIn").addEventListener("change", e => { state.rec.in = Number(e.target.value); recUI(); update(); });
 $("#recOut").addEventListener("change", e => { state.rec.out = Number(e.target.value); recUI(); update(); });
 
 $("#addBird").onclick = () => { state.birds.push({sp:"和尚", custom:"", price:350, qty:1, cage:"分籠"}); renderBirds(); update(); };
-$("#addService").onclick = () => { state.services.push({name:SERVICES[0].name, price:SERVICES[0].price, count:1, daily:true, times:1}); renderServices(); update(); };
 $("#reset").onclick = () => { if (confirm("確定清除所有欄位？")) { state = freshState(); renderAll(); window.scrollTo(0,0); } };
 
 let quoteText = "";
@@ -874,8 +916,9 @@ function buildInput() {
     birds.push(b.cage === "分籠" ? {name: birdName(b), price: b.price} : {name: birdName(b), price: b.price, cage: b.cage});
   const data = { checkin: state.checkin, checkout: state.checkout, self_cage: state.selfCage,
     tasks: state.tasks.length, early_bird_paid: state.earlyPaid, birds,
-    services: state.services.map(s => ({ name: s.name === "其他" ? (s.custom || "其他服務") : s.name,
-      unit_price: s.price, count: s.count, ...(s.daily ? {daily:true} : {times: s.times}) })),
+    services: SERVICES.filter(o => svcOf(o).count > 0).map(o => { const s = svcOf(o);
+      return { name: o.custom ? (s.custom || "其他服務") : o.name, unit_price: o.custom || o.amount ? s.price : o.price, count: s.count,
+        ...(svcDaily(o, s) ? {daily:true} : {times: o.freq === "once" ? 1 : s.times}) }; }),
     manual_reception: [state.rec.in && {date: state.checkin, fraction: state.rec.in}, state.rec.out && {date: state.checkout, fraction: state.rec.out}].filter(Boolean) };
   if (state.ls) data.long_stay_75 = state.ls === "yes";
   return data;
@@ -964,7 +1007,7 @@ function quote(data, r) {
 }
 
 function update() {
-  recUI();
+  recUI(); svcUI();
   save();
   quoteText = "";
   const out = $("#result");

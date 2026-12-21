@@ -133,7 +133,7 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
     <label class="check"><input type="radio" name="ls" value="no"> 不給予（照一般規則）</label>
   </div>
   <div class="divider"></div>
-  <label class="check"><input type="checkbox" id="selfCage"> 客人自備鳥籠</label>
+  <label class="check"><input type="checkbox" id="selfCage"> <span>客人自備鳥籠<span class="hint" id="selfHint" style="display:block;margin:0"></span></span></label>
   <label class="check"><input type="checkbox" id="earlyPaid" checked> <span>早鳥95折<span class="hint" id="earlyHint" style="display:block;margin:0"></span></span></label>
   <label class="check"><input type="checkbox" id="defaultSolo"> 報價單註明「預設分籠」</label>
 </section>
@@ -700,7 +700,8 @@ function freshState() {
 try { state = JSON.parse(localStorage.getItem(STORE)) || freshState(); } catch { state = freshState(); }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} };
 
-{ const md = x => x.slice(5).split("-").map(Number).join("/"); $("#earlyHint").textContent = `1/4前預約並付清，住宿涵蓋${md(CFG.CNY_LATEST_CHECKIN)}-${md(CFG.CNY_EARLIEST_CHECKOUT)}享95折`; }
+{ const md = x => x.slice(5).split("-").map(Number).join("/"); $("#earlyHint").textContent = `1/4 前預約並付清，住宿涵蓋 ${md(CFG.CNY_LATEST_CHECKIN)}-${md(CFG.CNY_EARLIEST_CHECKOUT)} 享 95 折`;
+  $("#selfHint").textContent = `不受過年入住／離宿日期限制，沒有額外折扣，過年中一樣加 ${CFG.CNY_SURCHARGE} 元`; }
 $("#cnyLabel").textContent = `過年 ${CFG.CNY_NIGHTS_START.replace(/-/g,"/")}-${CFG.CNY_NIGHTS_END.slice(5).replace("-","/")}每晚加${CFG.CNY_SURCHARGE}元`;
 
 // ── 畫面渲染 ──

@@ -708,10 +708,21 @@ const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); }
 $("#cnyLabel").textContent = `過年 ${CFG.CNY_NIGHTS_START.replace(/-/g,"/")}-${CFG.CNY_NIGHTS_END.slice(5).replace("-","/")}每晚加${CFG.CNY_SURCHARGE}元`;
 
 // ── 畫面渲染 ──
+// 選單顯示文字（跟官網一致）；value 仍用原品種名，報價單與判讀不受影響
+const SP_SHOW = {
+  "牡丹":"牡丹（桃面愛情，明顯白色眼圈）", "小鸚":"小鸚（桃面愛情，只有白色眼皮）", "草科":"草科（桔梗、光輝、秋草）",
+  "斑胸草雀（珍珠鳥）":"斑胸草雀（珍珠鳥、錦花鳥）", "小太陽":"小太陽（錐尾）",
+  "P屬（派翁尼斯）":"P屬（鱗頭、白額、藍頭、達士奇、青銅翅）",
+  "戈芬氏（小白）":"戈芬氏（鳳頭・小白，紅色眼窩）", "杜可波氏（杜波）":"杜可波氏（鳳頭・杜波，白色圓冠）",
+  "粉紅鳳頭（粉巴）":"粉紅鳳頭（粉巴、玫瑰葵花，粉色羽毛）", "葵花鳳頭（大巴丹）":"葵花鳳頭（大巴丹，小隻、黃色尖冠）",
+  "雞":"雞（中大型鳥籠）", "金剛":"金剛（上方未列的金剛）",
+  "白鳳頭（雨傘巴丹）":"白鳳頭（雨傘巴丹、大白，大隻、白色圓冠）", "藍眼鳳頭":"藍眼鳳頭（藍眼巴丹，大隻、藍色眼袋）",
+  "鮭色鳳頭（摩鹿加）":"鮭色鳳頭（摩鹿加、紅葵，大隻、白紅色羽毛）", "鴨子":"鴨子（客製化房間）",
+};
 function speciesOptions(sel) {
   let h = "";
   for (const [p, list] of Object.entries(SPECIES)) {
-    h += `<optgroup label="${p} 元">` + list.map(n => `<option${n===sel?" selected":""}>${n}</option>`).join("") + `</optgroup>`;
+    h += `<optgroup label="每晚 ${p} 元">` + list.map(n => `<option value="${n}"${n===sel?" selected":""}>${SP_SHOW[n] || n}　${p}</option>`).join("") + `</optgroup>`;
   }
   return h + `<option value="__custom"${sel==="__custom"?" selected":""}>其他（自填名稱與價格）</option>`;
 }

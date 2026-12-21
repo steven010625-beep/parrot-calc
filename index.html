@@ -146,19 +146,21 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
 </section>
 
 <details class="fold" id="taskFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
-  <summary><span><span class="ft">活動任務</span><span class="fh">每完成一項折 5%</span></span>
+  <summary><span><span class="ft">活動任務</span><span class="fh">每完成一項折 5%，過年中不適用</span></span>
     <span class="fr"><span class="chip" id="taskChip"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
   <div class="body"><div id="tasks"></div></div>
 </details>
 
 <section>
-  <h2>客製化服務（不參加優惠）</h2>
+  <h2>客製化服務</h2>
+  <p class="hint" style="margin:-6px 0 10px">選填，不參加優惠</p>
   <div id="services"></div>
   <button class="btn add" id="addService">＋ 新增服務</button>
 </section>
 
 <section>
   <h2>超時人工接待</h2>
+  <p class="hint" style="margin:-6px 0 10px">依當天價格計算、可參加優惠</p>
   <div id="receptions"></div>
   <button class="btn add" id="addReception">＋ 新增人工接待</button>
 </section>

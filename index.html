@@ -51,6 +51,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px;accent-color:var(-
 .item{background:var(--soft);border:1px solid rgba(40,34,27,.10);border-radius:12px;padding:12px;margin-bottom:10px;position:relative}
 .item .del{position:absolute;top:8px;right:6px;width:30px;height:30px;border:0;background:none;color:var(--ink-muted);font-size:20px;line-height:1}
 .item .grid2{margin-top:10px}
+.item .del:disabled{opacity:.3;cursor:default}
 .divider{border-top:1px solid rgba(40,34,27,.08);margin:10px 0 4px}
 button{font:inherit;cursor:pointer}
 .btn{border:1px solid rgba(40,34,27,.15);border-radius:12px;padding:10px 16px;background:#fff;color:var(--ink);font-weight:600;font-size:15px}
@@ -755,7 +756,7 @@ function speciesOptions(sel) {
 function renderBirds() {
   $("#birds").innerHTML = state.birds.map((b, i) => `
     <div class="item" data-i="${i}">
-      <button class="del" data-del="birds" aria-label="刪除">×</button>
+      <button class="del" data-del="birds" aria-label="刪除"${state.birds.length <= 1 ? " disabled" : ""}>×</button>
       ${b.pet ? `<div class="pet">${esc(b.pet)}</div>` : ""}
       <label>品種</label>
       <select data-k="sp" style="width:calc(100% - 34px)">${speciesOptions(b.sp)}</select>

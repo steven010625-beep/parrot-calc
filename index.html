@@ -110,7 +110,7 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
 .stp b{width:24px;text-align:center;font-size:13px;font-weight:600;color:var(--ink)}
 .svx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid rgba(40,34,27,.08);margin-top:8px;padding-top:8px;font-size:13px;color:var(--label)}
 .svx select,.svx input{width:auto;font-size:16px;padding:4px 8px;border-radius:8px}
-.svx label{margin:0}
+.svx label{margin:0 0 4px;font-size:13px;font-weight:400}
 .pet{font-size:15px;font-weight:700;color:var(--brown);margin:0 36px 6px 0;line-height:1.4}
 </style>
 </head>
@@ -417,7 +417,7 @@ for (const [p, list] of Object.entries(SPECIES)) for (const n of list) PRICE_OF[
 const TASKS = ["Google地圖好評","臉書分享指定貼文","臉書公開貼文打卡","IG公開貼文打卡","成功推薦好友入住"];
 const SERVICES = [
   // freq：daily 每天／times 指定次數／either 可選；amount＝金額可改（指甲）；custom＝自訂名稱與單價
-  {name:"保溫箱調節溫度", price:100, unit:"台", freq:"daily", desc:"100 元／每台每天・燈光照明免費"},
+  {name:"保溫箱調節溫度", price:100, unit:"台", freq:"either", defDaily:true, desc:"100 元／每台每天・燈光照明免費"},
   {name:"鋪設尿布墊", price:100, unit:"籠", freq:"times", desc:"100 元／每籠每次"},
   {name:"單一營養品／點心放置", price:100, unit:"籠", freq:"either", desc:"100 元／每籠每次・需自備備品"},
   {name:"多種營養品／點心放置", price:150, unit:"籠", freq:"either", desc:"150 元／每籠每次・兩種以上，需自備備品"},
@@ -772,14 +772,14 @@ function renderTasks() {
 }
 const ICON = d => `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${d}"/></svg>`;
 const stepper = (v, k, min) => `<span class="stp"><button type="button" data-step="-1" data-k="${k}" aria-label="減少"${v <= min ? " disabled" : ""}>${ICON("M5 12h14")}</button><b>${v}</b><button type="button" data-step="1" data-k="${k}" aria-label="增加">${ICON("M5 12h14M12 5v14")}</button></span>`;
-const svcOf = o => state.svc[o.name] || {count:0, daily:o.freq === "daily", times:1, price:o.price, custom:""};
+const svcOf = o => state.svc[o.name] || {count:0, daily:o.freq === "daily" || !!o.defDaily, times:1, price:o.price, custom:""};
 const svcDaily = (o, s) => o.freq === "daily" || (o.freq === "either" && s.daily);
 function renderServices() {
   $("#services").innerHTML = SERVICES.map((o, i) => {
     const s = svcOf(o); let extra = "";
     if (s.count > 0) {
       const p = [];
-      if (o.custom) p.push(`<label>名稱</label><input data-k="custom" value="${esc(s.custom)}" placeholder="服務名稱" style="flex:1;min-width:120px"><label>單價</label><input data-k="price" type="number" inputmode="numeric" value="${s.price}" style="width:90px">`);
+      if (o.custom) p.push(`<div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;width:100%"><div><label>服務名稱</label><input data-k="custom" value="${esc(s.custom)}" placeholder="例：洗澡" style="width:100%"></div><div><label>單價（元）</label><input data-k="price" type="number" inputmode="numeric" step="10" value="${s.price}" style="width:100%"></div></div>`);
       if (o.amount) p.push(`<label>每隻預估金額</label><input data-k="price" type="number" inputmode="numeric" step="10" value="${s.price}" style="width:96px"><span>元</span>`);
       else {
         if (o.freq === "either") p.push(`<select data-k="daily"><option value="times"${s.daily ? "" : " selected"}>指定次數</option><option value="daily"${s.daily ? " selected" : ""}>每天</option></select>`);
@@ -1035,7 +1035,7 @@ function update() {
       <div class="r"><span>住宿原價</span><span>${r.list_price}</span></div>
       <div class="r dis"><span>優惠折抵</span><span>${r.discount === "0" ? "0" : "-" + r.discount}</span></div>
       <div class="r fin"><span>最終金額</span><b>NT$ ${r.final}</b></div>
-      <p class="hint" style="margin-top:4px">四捨五入前 ${r.total_before_rounding} 元</p>
+      <p class="hint" style="margin-top:4px">整筆訂單（住宿＋服務）合計 ${r.total_before_rounding} 元，最後一次四捨五入至十位數。</p>
     </div>
     <pre>${esc(quoteText)}</pre>
     <details class="more"><summary>計算細節</summary><ul>${r.bird_roles.map(s => `<li>${esc(s)}</li>`).join("")}${r.notes.map(s => `<li>${esc(s)}</li>`).join("")}</ul></details>`;

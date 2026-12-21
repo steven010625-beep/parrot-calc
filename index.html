@@ -110,15 +110,16 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
   <div id="parseMsg"></div>
 </section>
 
-<section>
-  <h2>客人資料</h2>
-  <div class="grid2">
+<details class="fold" id="custFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
+  <summary><span><span class="ft">顧客資料</span><span class="fh">選填，空白會寫「未填入」</span></span>
+    <span class="fr"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+  <div class="body"><div class="grid2">
     <div><label for="name">顧客姓名</label><input id="name" autocomplete="off"></div>
     <div><label for="phone">電話</label><input id="phone" inputmode="tel" autocomplete="off"></div>
     <div><label for="area">居住地區（市＋區）</label><input id="area" autocomplete="off"></div>
     <div><label for="reason">住宿原因</label><input id="reason" autocomplete="off"></div>
-  </div>
-</section>
+  </div></div>
+</details>
 
 <section>
   <h2>住宿日期</h2>
@@ -783,7 +784,7 @@ $("#parseBtn").onclick = () => {
   for (const k of ["name","phone","area","reason"]) state[k] = r[k] || "";
   if (r.checkin) { state.checkin = r.checkin; state.checkout = r.checkout; }
   state.birds = r.birds; state.defaultSolo = r.defaultSolo; state.selfCage = r.selfCage;
-  renderAll();
+  renderAll(); $("#custFold").open = true;
   const okOf = { name: !!r.name, phone: !!r.phone, area: !!r.area && r.areaOk, reason: !!r.reason, checkin: !!r.checkin, checkout: !!r.checkout };
   for (const [k, ok] of Object.entries(okOf)) { const el = $("#"+k); el.classList.remove("got","miss"); el.classList.add(ok ? "got" : "miss"); }
   const caged = r.birds.filter(b => b.cage !== "分籠").length;

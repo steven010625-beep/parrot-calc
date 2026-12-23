@@ -170,7 +170,17 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
 <details class="fold" id="taskFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
   <summary><span><span class="ft">活動任務</span><span class="fh">每完成一項折 5%，過年中不適用</span></span>
     <span class="fr"><span class="chip" id="taskChip"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
-  <div class="body"><div id="tasks"></div><div id="disc" style="margin-top:8px"></div></div>
+  <div class="body"><div id="tasks"></div></div>
+</details>
+
+<details class="fold" id="otherFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
+  <summary><span><span class="ft">其他優惠</span><span class="fh">按活動計算折扣，過年中不適用</span></span>
+    <span class="fr"><span class="chip" id="otherChip"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+  <div class="body">
+    <label class="check"><input type="checkbox" id="webPromo"> 官網預約優惠（9折）</label>
+    <p class="hint" style="margin:0 0 4px 28px">首次住宿出示活動截圖；限 12/1–3/31 入住、住宿 31 晚以內，只折住宿費</p>
+    <div id="disc" style="margin-top:8px"></div>
+  </div>
 </details>
 
 <details class="fold" id="svcFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
@@ -211,6 +221,11 @@ const CFG = {
   CNY_EARLIEST_CHECKOUT: "2027-02-10",
   CNY_SURCHARGE: 50,
   MAX_DISCOUNT: 25,
+  // 官網預約優惠（首次住宿出示活動截圖 9 折）：按活動任務計算，過年中不適用、同籠的鳥不加折，只折住宿費
+  WEB_PROMO_PCT: 10,
+  WEB_PROMO_START: "2026-12-01",   // 入住日在這段期間內才適用
+  WEB_PROMO_END: "2027-03-31",
+  WEB_PROMO_MAX_NIGHTS: 31,        // 住宿一個月（31 晚）以內
 };
 
 // 日期以 UTC 毫秒整數處理，避免時區問題
@@ -260,7 +275,14 @@ function calc(data) {
 
   const early = (touches && covers && earlyPaid) ? 5 : 0;
   const stay = stayTier(nights, touches);
-  const taskPct = 5 * tasks;
+  let webPromoApplied = false;
+  if (data.web_promo) {
+    const ws = D(CFG.WEB_PROMO_START), we = D(CFG.WEB_PROMO_END);
+    if (cin < ws || cin > we) notes.push(`官網預約優惠只適用 ${md(ws)}–${md(we)} 入住，這筆訂單不適用。`);
+    else if (nights > CFG.WEB_PROMO_MAX_NIGHTS) notes.push(`官網預約優惠限住宿一個月（${CFG.WEB_PROMO_MAX_NIGHTS} 晚）以內，這筆訂單 ${nights} 晚不適用。`);
+    else webPromoApplied = true;
+  }
+  const taskPct = 5 * tasks + (webPromoApplied ? CFG.WEB_PROMO_PCT : 0);
 
   // ── 分籠 / 同籠 ──
   const cages = new Map();
@@ -398,7 +420,7 @@ function calc(data) {
 
   return {
     nights, service_days: nights + 1, includes_cny: touches,
-    early_bird_pct: early, stay_tier_pct: stay, task_pct: taskPct,
+    early_bird_pct: early, stay_tier_pct: stay, task_pct: taskPct, web_promo_applied: webPromoApplied,
     cny_night_factor: plain(cnyFactor / 100),
     bird_roles: birds.map((b, i) => `${b.name}${b.price}：${role[i]}`),
     lodging_formula: parts.join("+") + `=${fmt(lodging)}`,
@@ -731,7 +753,7 @@ function freshState() {
   const t = new Date(), t2 = new Date(); t2.setDate(t.getDate() + 1);
   return { name:"", phone:"", area:"", reason:"", checkin: iso(t), checkout: iso(t2), ls:"",
     birds:[{sp:"和尚", custom:"", price:350, qty:1, cage:"分籠"}], defaultSolo:false,
-    selfCage:false, earlyPaid:false, tasks:[], disc:{count:0, name:"", price:0, daily:false, times:1}, svc:{}, rec:{in:0, out:0}, paste:"" };
+    selfCage:false, earlyPaid:false, tasks:[], webPromo:false, disc:{count:0, name:"", price:0, daily:false, times:1}, svc:{}, rec:{in:0, out:0}, paste:"" };
 }
 // 記住最近一次填的內容（Safari 在背景被重新載入也不會不見），按「清除重填」才清掉
 function loadState() {
@@ -823,22 +845,25 @@ function recUI() {
 function taskChip() {
   const p = [];
   if (state.tasks.length) p.push(`已選 ${state.tasks.length} 項・${100 - 5*state.tasks.length}折`);
-  if (state.disc.count > 0) p.push("其他優惠");
   $("#taskChip").textContent = p.join("・");
 }
-// 其他優惠：自訂名稱、單價、數量、次數（同客製化服務「其他」），從總金額扣除
+function otherChip() {
+  $("#otherChip").textContent = [state.webPromo ? "官網預約9折" : "", state.disc.count > 0 ? "其他自選" : ""].filter(Boolean).join("・");
+}
+// 其他優惠 → 其他自選：自訂名稱、單價、數量、次數（同客製化服務「其他」），從總金額扣除
 function renderDisc() {
   const s = state.disc; let extra = "";
   if (s.count > 0) extra = `<div class="svx"><div style="display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;width:100%"><div><label>優惠名稱</label><input data-k="name" value="${esc(s.name)}" placeholder="例：熟客折扣" style="width:100%"></div><div><label>單價（元）</label><input data-k="price" type="number" inputmode="numeric" step="10" value="${s.price}" style="width:100%"></div></div>
     <select data-k="daily"><option value="times"${s.daily ? "" : " selected"}>指定次數</option><option value="daily"${s.daily ? " selected" : ""}>每天</option></select>
     ${s.daily ? `<span>每天折抵，共 <span class="svdays"></span></span>` : `<span style="display:flex;align-items:center;gap:6px">次數 ${stepper(s.times, "times", 1)}</span>`}</div>`;
-  $("#disc").innerHTML = `<div class="svc"><div class="svtop"><div class="svt"><b>其他優惠</b><span>自訂優惠名稱與單價，從總金額扣除</span></div>
+  $("#disc").innerHTML = `<div class="svc"><div class="svtop"><div class="svt"><b>其他自選</b><span>自訂優惠名稱與單價，從總金額扣除</span></div>
     <div class="svr">${stepper(s.count, "count", 0)}<span>數量</span></div></div>${extra}</div>`;
-  taskChip(); svcUI();
+  otherChip(); svcUI();
 }
 function renderStatic() {
   for (const k of ["name","phone","area","reason","checkin","checkout"]) $("#"+k).value = state[k];
   $("#paste").value = state.paste || "";
+  $("#webPromo").checked = !!state.webPromo; otherChip();
   $("#selfCage").checked = state.selfCage; $("#earlyPaid").checked = state.earlyPaid; $("#defaultSolo").checked = state.defaultSolo;
   document.querySelectorAll('input[name=ls]').forEach(r => r.checked = r.value === state.ls);
 }
@@ -869,6 +894,7 @@ $("#parseBtn").onclick = () => {
     (r.warns.length ? `<div class="msg err">需要確認：<ul>${r.warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "");
 };
 $("#selfCage").addEventListener("change", e => { state.selfCage = e.target.checked; update(); });
+$("#webPromo").addEventListener("change", e => { state.webPromo = e.target.checked; otherChip(); update(); });
 $("#earlyPaid").addEventListener("change", e => { state.earlyPaid = e.target.checked; update(); });
 $("#defaultSolo").addEventListener("change", e => { state.defaultSolo = e.target.checked; update(); });
 document.querySelectorAll('input[name=ls]').forEach(r => r.addEventListener("change", e => { state.ls = e.target.value; update(); }));
@@ -966,7 +992,7 @@ function buildInput() {
   for (const b of state.birds) for (let q = 0; q < b.qty; q++)
     birds.push(b.cage === "分籠" ? {name: birdName(b), price: b.price} : {name: birdName(b), price: b.price, cage: b.cage});
   const data = { checkin: state.checkin, checkout: state.checkout, self_cage: state.selfCage,
-    tasks: state.tasks.length, early_bird_paid: state.earlyPaid, birds,
+    tasks: state.tasks.length, web_promo: !!state.webPromo, early_bird_paid: state.earlyPaid, birds,
     services: SERVICES.filter(o => svcOf(o).count > 0).map(o => { const s = svcOf(o);
       return { name: o.custom ? (s.custom || "其他服務") : o.name, unit_price: o.custom || o.amount ? s.price : o.price, count: s.count,
         ...(svcDaily(o, s) ? {daily:true} : {times: o.freq === "once" ? 1 : s.times}) }; }),
@@ -1022,7 +1048,7 @@ function quote(data, r) {
   }
   if (r.includes_cny) cond.push(`過年中每晚加${CFG.CNY_SURCHARGE}元`);
   L.push(`條件優惠：${cond.join("、") || "無"}`);
-  const acts = [...state.tasks.map(t => t + "95折"), ...r.discount_names];
+  const acts = [...(r.web_promo_applied ? ["官網預約優惠9折"] : []), ...state.tasks.map(t => t + "95折"), ...r.discount_names];
   L.push(`活動優惠：${acts.length ? acts.join("、") : "無"}`);
 
   // 優惠條件說明
@@ -1092,7 +1118,9 @@ function update() {
   if (r.confirm) { out.innerHTML = `<div class="msg ask">${esc(r.confirm)}<br>請在上方「住宿日期」選擇是否給予。</div>`; return; }
 
   quoteText = quote(data, r);
-  out.innerHTML = `
+  const promoMsg = data.web_promo && !r.web_promo_applied
+    ? `<div class="msg err">${esc(r.notes.find(n => n.startsWith("官網預約優惠")) || "官網預約優惠不適用")}</div>` : "";
+  out.innerHTML = promoMsg + `
     <div class="sum">
       <div class="r"><span>住宿原價</span><span>${r.list_price}</span></div>
       <div class="r dis"><span>優惠折抵</span><span>${r.discount === "0" ? "0" : "-" + r.discount}</span></div>

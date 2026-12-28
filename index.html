@@ -8,98 +8,118 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="鸚鵡計算機">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F6F1E6">
+<meta name="theme-color" content="#F5EFE6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="icon" type="image/png" href="logo.png">
 <style>
-/* 配色、字型依鸚鵡客棧官網 DESIGN.md */
+/* 配色、字型依鸚鵡客棧官網 src/index.css（官網改色時這裡一起改） */
 :root{
-  --canvas:#F6F1E6; --surface:#FFFDF8; --surface-muted:#EDE5D4; --soft:#FAF6EE;
-  --ink:#28221B; --ink-muted:#665C4E; --label:#4A4136; --brown:#3D2B1F;
-  --accent:#B84A2A; --accent-deep:#9E3D21; --accent-bg:#FCF4EE; --chip:#FBF2EC;
-  --line:rgba(40,34,27,.12); --line-in:rgba(40,34,27,.18);
-  --warn:#9B3B1E; --warn-bg:#FDF1EC;
+  --canvas:#F5EFE6; --surface:#FFFFFF; --soft:#FAF6EE; --notice:#FBF2EC;
+  --ink:#3D2B1F; --ink-body:#4F463B; --ink-muted:#6B5F50; --brown:#3D2B1F;
+  --accent:#A9531A; --accent-deep:#8A4213; --accent-soft:#F3E9DA; --accent-line:rgba(169,83,26,.3);
+  --line:rgba(61,43,31,.12); --line-in:rgba(61,43,31,.2);
   color-scheme:light;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{margin:0;background:var(--canvas);color:var(--ink);
-  font:15px/1.75 "Noto Sans TC","DM Sans",-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  font:15px/1.75 "Chiron GoRound TC","Noto Sans TC","DM Sans",-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
   padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
-::selection{background:rgba(184,74,42,.2)}
+::selection{background:rgba(169,83,26,.2)}
 :where(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 header{max-width:640px;margin:0 auto;padding:18px 16px 4px;display:flex;align-items:center;gap:12px}
 header img{width:52px;height:52px;border-radius:12px;flex:none}
 header .t{min-width:0}
-h1{font-family:"Noto Serif TC",Georgia,serif;font-size:22px;line-height:1.3;margin:0;color:var(--brown);font-weight:700}
+h1{font-family:"Chiron GoRound TC","Noto Serif TC",Georgia,serif;font-size:22px;line-height:1.3;margin:0;color:var(--brown);font-weight:700}
 header small{display:block;color:var(--ink-muted);font-size:13px;line-height:1.5}
-main{max-width:640px;margin:0 auto;padding:0 16px}
-section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+/* 同官網：一張白卡片包住全部，摺疊區塊各自有框 */
+main{max-width:640px;margin:0 auto;padding:0 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:12px}
+section{min-width:0}
 h2{font-size:15px;margin:0 0 10px;color:var(--brown);font-weight:700}
-label{display:block;font-size:13px;font-weight:600;color:var(--label);margin:0 0 6px;line-height:1.4}
+label{display:block;font-size:13px;font-weight:600;color:var(--ink-body);margin:0 0 6px;line-height:1.4}
 input,select,textarea{font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:#fff;caret-color:var(--accent);
   border:1px solid var(--line-in);border-radius:12px;padding:9px 12px;width:100%;min-width:0;outline:none}
 input:focus,select:focus{border-color:var(--accent)}
-input[type=date]{-webkit-appearance:none;appearance:none;min-height:42px;background:var(--soft);border-color:rgba(40,34,27,.10)}
+input[type=date]{-webkit-appearance:none;appearance:none;min-height:42px;background:var(--soft);border-color:var(--line)}
 input[type=radio]{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0}
 /* 打勾選項自己畫成正圓，不用系統預設圖，各手機看起來才一致 */
 input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;min-width:22px;flex:none;margin:0;padding:0;
-  border:1.5px solid rgba(40,34,27,.35);border-radius:50%;background:#fff center/14px 14px no-repeat;cursor:pointer}
+  border:1.5px solid rgba(61,43,31,.35);border-radius:50%;background:#fff center/14px 14px no-repeat;cursor:pointer}
 input[type=checkbox]:checked{border-color:var(--accent);background-color:var(--accent);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .ot{font-size:15px;font-weight:700;color:var(--brown)}
 .check{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:15px;font-weight:400;color:var(--ink);margin:0}
-.item{background:var(--soft);border:1px solid rgba(40,34,27,.10);border-radius:12px;padding:12px;margin-bottom:10px;position:relative}
+.item{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;position:relative}
 .item .del{position:absolute;top:8px;right:6px;width:30px;height:30px;border:0;background:none;color:var(--ink-muted);font-size:20px;line-height:1}
 .item .grid2{margin-top:10px}
-.item .del:disabled{opacity:.3;cursor:default}
-.divider{border-top:1px solid rgba(40,34,27,.08);margin:10px 0 4px}
+/* 選項卡片：勾選後米色底＋燒橘框（同官網） */
+.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+@media(min-width:600px){.opts.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.opt{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);margin:0;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;line-height:1.5}
+.opt:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.opt .hint{display:block;margin:2px 0 0;font-weight:400}
+.fold .opts{margin-top:0}
+.notes{list-style:none;padding:10px 14px;background:var(--surface);border-radius:12px;font-size:13px;line-height:1.6;color:var(--ink-muted)}
 button{font:inherit;cursor:pointer}
-.btn{border:1px solid rgba(40,34,27,.15);border-radius:12px;padding:10px 16px;background:#fff;color:var(--ink);font-weight:600;font-size:15px}
+.btn{border:1px solid var(--line-in);border-radius:12px;padding:10px 16px;background:#fff;color:var(--ink);font-weight:600;font-size:15px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .btn.primary:active{background:var(--accent-deep)}
 .btn.add{width:100%;border-style:dashed;color:var(--brown)}
-.hint{font-size:13px;color:#6E6253;margin:6px 0 0;line-height:1.5}
+.hint{font-size:13px;color:var(--ink-muted);margin:6px 0 0;line-height:1.5}
 .msg{border-radius:12px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.6}
-.msg.err{background:var(--warn-bg);border:1px solid rgba(201,92,58,.35);color:var(--warn);font-weight:500}
-.msg.ask{background:var(--chip);color:var(--brown)}
+.msg.err{background:var(--notice);border:1px solid var(--accent-line);color:var(--ink-body);font-weight:500}
+.msg.ask{background:var(--notice);color:var(--ink-body)}
 /* 收合區塊（同官網 FoldSection） */
-.fold{padding:0}
-.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;cursor:pointer;border-radius:16px}
+.card.paste{display:block}
+.fold{padding:0;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;cursor:pointer;border-radius:12px}
 .fold>summary::-webkit-details-marker{display:none}
 .fold>summary .ft{font-size:15px;font-weight:700;color:var(--brown)}
-.fold>summary .fh{display:block;font-size:13px;color:#6E6253;font-weight:400}
+.fold>summary .fh{display:block;font-size:13px;color:var(--ink-muted);font-weight:400}
 .fold>summary .fr{display:flex;align-items:center;gap:8px;flex:none}
 .chip:empty{display:none}
-.chip{background:var(--chip);color:var(--accent);font-size:13px;font-weight:600;border-radius:6px;padding:1px 8px}
+.chip{background:var(--accent-soft);color:var(--brown);font-size:13px;font-weight:600;border-radius:6px;padding:1px 8px}
 .chev{width:16px;height:16px;transition:transform .3s;color:var(--brown)}
 .fold[open] .chev{transform:rotate(180deg)}
-.fold .body{border-top:1px solid rgba(40,34,27,.08);padding:10px 16px 14px}
+.fold .body{border-top:1px solid var(--line);padding:10px 16px 14px}
 /* 報價結果（同官網試算結果卡） */
-#resultBox{background:var(--accent-bg);border-color:rgba(184,74,42,.3)}
-.sum{background:rgba(255,255,255,.8);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+#resultBox{background:var(--notice);border:1px solid var(--accent-line);border-radius:16px;padding:16px}
+.sum{background:var(--surface);border-radius:12px;padding:10px 14px;margin-bottom:12px}
 .sum .r{display:flex;justify-content:space-between;gap:12px;font-size:15px}
 .sum .r.dis{color:var(--accent)}
-.sum .r.fin{align-items:flex-end;border-top:1px solid rgba(40,34,27,.1);margin-top:6px;padding-top:8px}
+.sum .r.fin{align-items:flex-end;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
 .sum .r.fin span:first-child{font-weight:700;color:var(--brown)}
 .sum .r.fin b{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:var(--accent);font-variant-numeric:tabular-nums}
-pre{white-space:pre-wrap;word-break:break-all;background:#fff;border-radius:12px;padding:12px 14px;font:13.5px/1.75 "Noto Sans TC",-apple-system,sans-serif;color:#3D352C;margin:0;user-select:text;-webkit-user-select:text}
-.sticky{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
-.sticky .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:10px 8px;font-size:13.5px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.sticky .btn:not(#reset){flex:1}
-.sticky .btn svg{width:16px;height:16px;flex:none}
-.sticky .btn:not(.primary):active{border-color:var(--brown)}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 72px);transform:translateX(-50%);background:var(--brown);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+pre{white-space:pre-wrap;word-break:break-all;background:#fff;border-radius:12px;padding:12px 14px;font:13.5px/1.75 "Chiron GoRound TC","Noto Sans TC",-apple-system,sans-serif;color:var(--ink-body);margin:0;user-select:text;-webkit-user-select:text}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;white-space:nowrap}
+.acts .btn svg{width:16px;height:16px;flex:none}
+#preview[aria-expanded=true] .chev{transform:rotate(180deg)}
+.notes{margin:12px 0 0}
+#quoteBox{margin-top:12px}
+/* 沒有報價結果時只顯示提醒框 */
+#resultBox:has(.msg){padding:0;border:0;background:none}
+#resultBox .msg{margin:0}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--brown);color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
-.hidden{display:none}
+.hidden{display:none !important}
+/* 優惠衝突彈窗（同官網 ConflictDialog） */
+dialog{width:calc(100vw - 32px);max-width:380px;margin:auto;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.3);outline:none}
+dialog::backdrop{background:rgba(61,43,31,.55)}
+dialog h2{font-size:16px;margin:0}
+dialog p{margin:8px 0 0;color:var(--ink-body)}
+dialog ul{margin:8px 0 0;padding:10px 12px 10px 32px;background:var(--notice);border-radius:12px;color:var(--ink-body)}
+.askbtn{display:flex;gap:8px;margin-top:16px}
+.askbtn .btn{flex:1;min-height:44px;padding:8px 10px}
 /* 訊息判讀 */
-textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rgba(40,34,27,.10)}
+textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:var(--line)}
 .got{border-color:#6B8F4E !important;background:#F3F7EC !important}
-.miss{border-color:var(--accent) !important;background:var(--warn-bg) !important}
+.miss{border-color:var(--accent) !important;background:var(--notice) !important}
 .msg.ok{background:#F3F7EC;border:1px solid rgba(107,143,78,.35);color:#3F5A2B}
 .msg ul{margin:4px 0 0;padding-left:20px}
 /* 客製化服務卡片（同官網） */
@@ -109,13 +129,13 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
 .svtop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .svt{min-width:0;font-size:13px;line-height:1.5}
 .svt b{display:block;font-weight:600;color:var(--ink)}
-.svt span{display:block;color:#6B5F50;margin-top:2px}
-.svr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;font-size:13px;color:#6B5F50}
+.svt span{display:block;color:var(--ink-muted);margin-top:2px}
+.svr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;font-size:13px;color:var(--ink-muted)}
 .stp{display:flex;align-items:center;gap:6px}
-.stp button{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(40,34,27,.15);border-radius:8px;background:#fff;color:var(--ink);padding:0}
+.stp button{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line-in);border-radius:8px;background:#fff;color:var(--ink);padding:0}
 .stp button:disabled{opacity:.3}
 .stp b{width:24px;text-align:center;font-size:13px;font-weight:600;color:var(--ink)}
-.svx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid rgba(40,34,27,.08);margin-top:8px;padding-top:8px;font-size:13px;color:var(--label)}
+.svx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:13px;color:var(--ink-body)}
 .svx select,.svx input{width:auto;font-size:16px;padding:4px 8px;border-radius:8px}
 .svx label{margin:0 0 4px;font-size:13px;font-weight:400}
 .pet{font-size:15px;font-weight:700;color:var(--brown);margin:0 36px 6px 0;line-height:1.4}
@@ -124,8 +144,7 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
 <body>
 <header><img src="logo.png" alt="鸚鵡客棧"><div class="t"><h1>鸚鵡計算機</h1><small>住宿報價 · <span id="cnyLabel"></span></small></div></header>
 <main>
-
-<section>
+<section class="card paste">
   <h2>貼上客人訊息</h2>
   <textarea id="paste" placeholder="把客人回覆的訊息整段貼在這裡，按「自動填入」"></textarea>
   <div style="display:flex;gap:8px;margin-top:8px">
@@ -135,7 +154,9 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
   <div id="parseMsg"></div>
 </section>
 
-<details class="fold" id="custFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
+<div class="card">
+
+<details class="fold" id="custFold">
   <summary><span><span class="ft">顧客資料</span><span class="fh">選填，空白會寫「未填入」</span></span>
     <span class="fr"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
   <div class="body"><div class="grid2">
@@ -158,43 +179,46 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
     <label class="check"><input type="radio" name="ls" value="yes"> 給予全單 75 折</label>
     <label class="check"><input type="radio" name="ls" value="no"> 不給予（照一般規則）</label>
   </div>
-  <div class="divider"></div>
-  <label class="check"><input type="checkbox" id="selfCage"> <span><span class="ot">客人自備鳥籠</span><span class="hint" id="selfHint" style="display:block;margin:0"></span></span></label>
-  <label class="check"><input type="checkbox" id="earlyPaid"> <span><span class="ot">過年早鳥優惠</span><span class="hint" id="earlyHint" style="display:block;margin:0"></span></span></label>
-  <label class="check"><input type="checkbox" id="defaultSolo"> <span class="ot">報價單註明「預設分籠」</span></label>
+  <div class="opts two">
+    <label class="opt"><input type="checkbox" id="selfCage"><span><span class="ot">自備鳥籠</span><span class="hint" id="selfHint"></span></span></label>
+    <label class="opt"><input type="checkbox" id="defaultSolo"><span class="ot">報價單註明「預設分籠」</span></label>
+  </div>
 </section>
 
 <section>
-  <h2>鳥寶</h2>
+  <h2>住宿鳥寶</h2>
   <div id="birds"></div>
   <div class="msg err hidden" id="lonely"></div>
   <button class="btn add" id="addBird">＋ 新增鳥寶</button>
   <p class="hint">同一籠的鳥選同一個籠號，分籠的鳥選「分籠」；找不到品種時選「其他」，自填名稱與每晚價格；無法判斷時，請先洽詢我們確認價格。</p>
 </section>
 
-<details class="fold" id="taskFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
+<details class="fold" id="taskFold">
   <summary><span><span class="ft">活動任務</span><span class="fh">每完成一項折 5%，過年中不適用</span></span>
     <span class="fr"><span class="chip" id="taskChip"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
-  <div class="body"><div id="tasks"></div></div>
+  <div class="body"><div class="opts two" id="tasks"></div></div>
 </details>
 
-<details class="fold" id="otherFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
-  <summary><span><span class="ft">其他優惠</span><span class="fh">按活動計算折扣，過年中不適用</span></span>
+<details class="fold" id="otherFold">
+  <summary><span><span class="ft">其他優惠</span><span class="fh">純住宿不能與其他優惠合併</span></span>
     <span class="fr"><span class="chip" id="otherChip"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
   <div class="body">
-    <label class="check"><input type="checkbox" id="webPromo"> 官網預約優惠（9折）</label>
-    <p class="hint" style="margin:0 0 4px 32px">首次住宿出示活動截圖；限 12/1–3/31 入住、住宿 31 晚以內，只折住宿費</p>
-    <div id="disc" style="margin-top:8px"></div>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" id="earlyPaid"><span>過年早鳥優惠<span class="hint" id="earlyHint"></span></span></label>
+      <label class="opt"><input type="checkbox" id="webPromo"><span>官網新客 9 折<span class="hint">首次住宿出示活動截圖；限 12/1–3/31 入住、住宿 31 晚以內，只折住宿費，過年中不適用。</span></span></label>
+      <label class="opt"><input type="checkbox" id="simpleStay"><span><span id="simpleName"></span><span class="hint" id="simpleHint"></span></span></label>
+      <div id="disc"></div>
+    </div>
   </div>
 </details>
 
-<details class="fold" id="svcFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
+<details class="fold" id="svcFold">
   <summary><span><span class="ft">客製化服務</span><span class="fh">選填，不參加優惠</span></span>
     <span class="fr"><span class="chip" id="svcChip"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
   <div class="body"><div class="svgrid" id="services"></div></div>
 </details>
 
-<details class="fold" id="recFold" style="background:#fff;border:1px solid var(--line);border-radius:16px;margin:12px 0">
+<details class="fold" id="recFold">
   <summary><span><span class="ft">超時人工接待</span><span class="fh">依當天價格計算、可參加優惠</span></span>
     <span class="fr"><span class="chip" id="recChip"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
   <div class="body"><div class="grid2">
@@ -204,16 +228,25 @@ textarea{resize:vertical;min-height:110px;background:var(--soft);border-color:rg
 </details>
 
 <section id="resultBox">
-  <h2>報價結果</h2>
   <div id="result"></div>
+  <div id="acts" class="acts">
+    <button class="btn primary" id="copyOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>複製並開啟私訊</button>
+    <button class="btn" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>複製報價明細</button>
+    <button class="btn" id="preview" aria-expanded="false" aria-controls="quoteBox">預覽報價單<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+  <div id="notes"></div>
+  <pre id="quoteBox" class="hidden"></pre>
 </section>
 
-<div class="sticky">
-  <button class="btn" id="reset">清除重填</button>
-  <button class="btn primary" id="copyOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>複製並開啟私訊</button>
-  <button class="btn" id="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>複製報價明細</button>
+<button class="btn" id="reset">清除重填</button>
 </div>
 </main>
+<dialog id="ask" tabindex="-1" aria-labelledby="askTitle" aria-describedby="askMsg">
+  <h2 id="askTitle"></h2>
+  <p id="askMsg"></p>
+  <ul id="askItems"></ul>
+  <div class="askbtn"><button type="button" class="btn" id="askNo"></button><button type="button" class="btn primary" id="askOk"></button></div>
+</dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -226,11 +259,14 @@ const CFG = {
   CNY_EARLIEST_CHECKOUT: "2027-02-10",
   CNY_SURCHARGE: 50,
   MAX_DISCOUNT: 25,
-  // 官網預約優惠（首次住宿出示活動截圖 9 折）：按活動任務計算，過年中不適用、同籠的鳥不加折，只折住宿費
+  // 官網新客優惠（首次住宿出示活動截圖 9 折）：按活動任務計算，過年中不適用、同籠的鳥不加折，只折住宿費
   WEB_PROMO_PCT: 10,
   WEB_PROMO_START: "2026-12-01",   // 入住日在這段期間內才適用
   WEB_PROMO_END: "2027-03-31",
   WEB_PROMO_MAX_NIGHTS: 31,        // 住宿一個月（31 晚）以內
+  // 純住宿方案：不餵水果、不拍照片影片，每隻每晚減 50 元；不能和任何優惠合併，過年中的晚上不減
+  SIMPLE_STAY_NAME: "純住宿方案",
+  SIMPLE_STAY_OFF: 50,
 };
 
 // 日期以 UTC 毫秒整數處理，避免時區問題
@@ -273,26 +309,31 @@ function calc(data) {
     if (reason) return { error: `店內鳥籠不可接受此訂單：${reason}。除非客人自備鳥籠。` };
   }
 
-  if (nights >= 28 && data.long_stay_75 === undefined) {
+  // 純住宿：天數、同籠、多鳥、早鳥、任務、官網新客、其他自選、長住 75 折全部不適用
+  const simpleNights = data.simple_stay ? nightDates.filter(n => !isCny(n)).length : 0;
+  const noDiscount = simpleNights > 0;
+  if (data.simple_stay && !noDiscount) notes.push(`${CFG.SIMPLE_STAY_NAME}過年中不適用，這筆訂單沒有可減的晚上。`);
+
+  if (nights >= 28 && !noDiscount && data.long_stay_75 === undefined) {
     return { confirm: `此訂單共 ${nights} 晚（28 晚以上），建議給予 75 折優惠，請問是否給予？` };
   }
-  const flat75 = nights >= 28 && !!data.long_stay_75;
+  const flat75 = nights >= 28 && !noDiscount && !!data.long_stay_75;
 
-  const early = (touches && covers && earlyPaid) ? 5 : 0;
-  const stay = stayTier(nights, touches);
+  const early = (touches && covers && earlyPaid && !noDiscount) ? 5 : 0;
+  const stay = noDiscount ? 0 : stayTier(nights, touches);
   let webPromoApplied = false;
-  if (data.web_promo) {
+  if (data.web_promo && !noDiscount) {
     const ws = D(CFG.WEB_PROMO_START), we = D(CFG.WEB_PROMO_END);
-    if (cin < ws || cin > we) notes.push(`官網預約優惠只適用 ${md(ws)}–${md(we)} 入住，這筆訂單不適用。`);
-    else if (nights > CFG.WEB_PROMO_MAX_NIGHTS) notes.push(`官網預約優惠限住宿一個月（${CFG.WEB_PROMO_MAX_NIGHTS} 晚）以內，這筆訂單 ${nights} 晚不適用。`);
+    if (cin < ws || cin > we) notes.push(`官網新客優惠只適用 ${md(ws)}–${md(we)} 入住，這筆訂單不適用。`);
+    else if (nights > CFG.WEB_PROMO_MAX_NIGHTS) notes.push(`官網新客優惠限住宿一個月（${CFG.WEB_PROMO_MAX_NIGHTS} 晚）以內，這筆訂單 ${nights} 晚不適用。`);
     else webPromoApplied = true;
   }
-  const taskPct = 5 * tasks + (webPromoApplied ? CFG.WEB_PROMO_PCT : 0);
+  const taskPct = noDiscount ? 0 : 5 * tasks + (webPromoApplied ? CFG.WEB_PROMO_PCT : 0);
 
   // ── 分籠 / 同籠 ──
   const cages = new Map();
   birds.forEach((b, i) => {
-    const key = b.cage || `_solo${i}`;
+    const key = (!noDiscount && b.cage) || `_solo${i}`;
     if (!cages.has(key)) cages.set(key, []);
     cages.get(key).push(i);
   });
@@ -321,11 +362,11 @@ function calc(data) {
   const multiOk = new Set(soloSorted.slice(0, Math.floor(solo.length / 3) * 3));
   const pctOf = {};
   for (const i of solo) {
-    const multi = multiOk.has(i) ? 5 : 0;
+    const multi = multiOk.has(i) && !noDiscount ? 5 : 0;
     const pct = Math.min(CFG.MAX_DISCOUNT, early + stay + taskPct + multi);
     pctOf[i] = pct;
     normalFactor[i] = 100 - pct;
-    role[i] = `分籠，折扣${pct}%` + (multi ? "（含多鳥95折）" : "");
+    role[i] = noDiscount ? `${CFG.SIMPLE_STAY_NAME}，原價計算` : `分籠，折扣${pct}%` + (multi ? "（含多鳥95折）" : "");
   }
 
   let cnyFactor = 100 - Math.min(CFG.MAX_DISCOUNT, early + stay);
@@ -407,7 +448,9 @@ function calc(data) {
     }
     return { total, lines, exprs };
   };
-  const sv = itemize(data.services), dc = itemize(data.discounts);
+  const sv = itemize(data.services), dc = itemize(noDiscount
+    ? [{ name: CFG.SIMPLE_STAY_NAME, unit_price: CFG.SIMPLE_STAY_OFF, count: birds.length, times: simpleNights }]
+    : data.discounts);
   const servicesTotal = sv.total, serviceExprs = sv.exprs;
   const serviceLines = sv.lines.map(l => `${l.name}：${l.expr}=${fmt(l.amt)}`);
   const discountsTotal = dc.total;
@@ -425,7 +468,7 @@ function calc(data) {
 
   return {
     nights, service_days: nights + 1, includes_cny: touches,
-    early_bird_pct: early, stay_tier_pct: stay, task_pct: taskPct, web_promo_applied: webPromoApplied,
+    early_bird_pct: early, stay_tier_pct: stay, task_pct: taskPct, web_promo_applied: webPromoApplied, simple_stay_applied: noDiscount,
     cny_night_factor: plain(cnyFactor / 100),
     bird_roles: birds.map((b, i) => `${b.name}${b.price}：${role[i]}`),
     lodging_formula: parts.join("+") + `=${fmt(lodging)}`,
@@ -439,7 +482,7 @@ function calc(data) {
     final: fmt(final),
     notes,
     // 以下為報價單文字用的額外資訊
-    _x: { lodging, final, listPrice, servicesTotal, cagePairs, pctOf, multiOk: [...multiOk], solo, flat75, cin, cout, covers },
+    _x: { lodging, final, listPrice, servicesTotal, cagePairs, pctOf, multiOk: noDiscount ? [] : [...multiOk], solo, flat75, cin, cout, covers },
   };
 }
 
@@ -454,15 +497,23 @@ const SPECIES = {
 };
 const PRICE_OF = {};
 for (const [p, list] of Object.entries(SPECIES)) for (const n of list) PRICE_OF[n] = +p;
-const TASKS = ["Google地圖好評","臉書分享指定貼文","臉書公開貼文打卡","IG公開貼文打卡","成功推薦好友入住"];
+// [代號（存檔用）, 選單顯示, 報價單寫法]，文字跟官網 quoteData.ts 一致
+const TASKS = [
+  ["Google地圖好評", "Google 地圖好評", "Google地圖好評95折"],
+  ["臉書分享指定貼文", "Facebook 公開分享指定貼文", "臉書分享貼文95折"],
+  ["臉書公開貼文打卡", "Facebook 公開貼文並打卡", "臉書打卡95折"],
+  ["IG公開貼文打卡", "Instagram 公開貼文並打卡", "IG打卡95折"],
+  ["成功推薦好友入住", "成功推薦好友入住", "推薦好友入住95折"],
+];
 const SERVICES = [
   // freq：daily 每天／times 指定次數／either 可選；amount＝金額可改（指甲）；custom＝自訂名稱與單價
   {name:"保溫箱調節溫度", price:100, unit:"台", freq:"either", desc:"100 元／每台每天・燈光照明免費"},
   {name:"鋪設尿布墊", price:100, unit:"籠", freq:"either", desc:"100 元／每籠每次"},
-  {name:"單一營養品／點心放置", price:100, unit:"籠", freq:"either", desc:"100 元／每籠每次・需自備備品"},
-  {name:"多種營養品／點心放置", price:150, unit:"籠", freq:"either", desc:"150 元／每籠每次・兩種以上，需自備備品"},
-  {name:"單一藥品／餵奶", price:100, unit:"隻", freq:"either", desc:"100 元／每隻每次・含餵奶，需自備備品"},
-  {name:"多種藥品／餵奶", price:150, unit:"隻", freq:"either", desc:"150 元／每隻每次・兩種以上（含餵奶），需自備備品"},
+  {name:"單一營養品點心放置", price:100, unit:"籠", freq:"either", desc:"100 元／每籠每次・需自備備品"},
+  {name:"多種營養品點心放置", price:150, unit:"籠", freq:"either", desc:"150 元／每籠每次・兩種以上，需自備備品"},
+  {name:"單一藥品餵食", price:100, unit:"隻", freq:"either", desc:"100 元／每隻每次・含餵奶，需自備備品"},
+  {name:"多種藥品餵食", price:150, unit:"隻", freq:"either", desc:"150 元／每隻每次・兩種以上（含餵奶），需自備備品"},
+  {name:"收費放風", price:150, unit:"隻", freq:"times", desc:"150 元／每隻每次・15 分鐘，附縮時影片"},
   {name:"指甲修剪", price:350, unit:"隻", freq:"once", amount:true, desc:"約 350 元／每隻，價格不固定（與逗號寵物醫院合作）"},
   {name:"其他", price:0, unit:"", freq:"either", custom:true, desc:"自訂服務名稱與單價"},
 ];
@@ -755,10 +806,10 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 
 let state;
 function freshState() {
-  const t = new Date(), t2 = new Date(); t2.setDate(t.getDate() + 1);
+  const t = new Date(), t2 = new Date(); t2.setDate(t.getDate() + 5);  // 預設住 5 晚，同官網
   return { name:"", phone:"", area:"", reason:"", checkin: iso(t), checkout: iso(t2), ls:"",
     birds:[{sp:"和尚", custom:"", price:350, qty:1, cage:"分籠"}], defaultSolo:false,
-    selfCage:false, earlyPaid:false, tasks:[], webPromo:false, disc:{count:0, name:"", price:0, daily:false, times:1}, svc:{}, rec:{in:0, out:0}, paste:"" };
+    selfCage:false, earlyPaid:false, tasks:[], webPromo:false, simpleStay:false, disc:{count:0, name:"", price:0, daily:false, times:1}, svc:{}, rec:{in:0, out:0}, paste:"" };
 }
 // 記住最近一次填的內容（Safari 在背景被重新載入也不會不見），按「清除重填」才清掉
 function loadState() {
@@ -769,8 +820,10 @@ function saveState() { try { localStorage.setItem(STORE, JSON.stringify(state));
 state = loadState();
 try { localStorage.removeItem("parrot-calc-v1"); } catch {}  // 清掉舊版存下的資料
 
-{ const md = x => x.slice(5).split("-").map(Number).join("/"); $("#earlyHint").textContent = `1/4 前預約並付清，住宿涵蓋 ${md(CFG.CNY_LATEST_CHECKIN)}-${md(CFG.CNY_EARLIEST_CHECKOUT)} 享 95 折`;
-  $("#selfHint").textContent = `不受過年入住／離宿日期限制，沒有額外折扣，過年中一樣加 ${CFG.CNY_SURCHARGE} 元`; }
+{ const md = x => x.slice(5).split("-").map(Number).join("/"); $("#earlyHint").textContent = `含 1/4 以前預約並付清，住宿涵蓋 ${md(CFG.CNY_LATEST_CHECKIN)}–${md(CFG.CNY_EARLIEST_CHECKOUT)} 享 95 折。`;
+  $("#selfHint").textContent = `不受過年入住／離宿日期限制，沒有額外折扣，過年中一樣加 ${CFG.CNY_SURCHARGE} 元。`;
+  $("#simpleName").textContent = CFG.SIMPLE_STAY_NAME;
+  $("#simpleHint").textContent = `不餵水果、不拍照片影片，每隻每晚減 ${CFG.SIMPLE_STAY_OFF} 元。不能與任何優惠合併（包含天數、同籠、多鳥），過年中不適用。`; }
 $("#cnyLabel").textContent = `過年 ${CFG.CNY_NIGHTS_START.replace(/-/g,"/")}-${CFG.CNY_NIGHTS_END.slice(5).replace("-","/")}每晚加${CFG.CNY_SURCHARGE}元`;
 
 // ── 畫面渲染 ──
@@ -795,10 +848,10 @@ function speciesOptions(sel) {
 function renderBirds() {
   $("#birds").innerHTML = state.birds.map((b, i) => `
     <div class="item" data-i="${i}">
-      <button class="del" data-del="birds" aria-label="刪除"${state.birds.length <= 1 ? " disabled" : ""}>×</button>
+      ${state.birds.length > 1 ? `<button class="del" data-del="birds" aria-label="刪除">×</button>` : ""}
       ${b.pet ? `<div class="pet">${esc(b.pet)}</div>` : ""}
       <label>品種</label>
-      <select data-k="sp" style="width:calc(100% - 34px)">${speciesOptions(b.sp)}</select>
+      <select data-k="sp" ${state.birds.length > 1 ? ' style="width:calc(100% - 34px)"' : ""}>${speciesOptions(b.sp)}</select>
       ${b.sp==="__custom" ? `<div class="grid2"><div><label>品種名稱</label><input data-k="custom" value="${esc(b.custom)}" placeholder="例：亞馬遜"></div>
         <div><label>每晚價格（元）</label><input data-k="price" type="number" inputmode="numeric" value="${b.price || ""}"></div></div>` : ""}
       <div class="grid2">
@@ -808,7 +861,7 @@ function renderBirds() {
     </div>`).join("");
 }
 function renderTasks() {
-  $("#tasks").innerHTML = TASKS.map(t => `<label class="check"><input type="checkbox" data-task="${t}"${state.tasks.includes(t)?" checked":""}> ${t}（95折）</label>`).join("");
+  $("#tasks").innerHTML = TASKS.map(([t, label]) => `<label class="opt"><input type="checkbox" data-task="${t}"${state.tasks.includes(t)?" checked":""}><span>${label}</span></label>`).join("");
   taskChip();
 }
 const ICON = d => `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${d}"/></svg>`;
@@ -853,7 +906,7 @@ function taskChip() {
   $("#taskChip").textContent = p.join("・");
 }
 function otherChip() {
-  $("#otherChip").textContent = [state.webPromo ? "官網預約9折" : "", state.disc.count > 0 ? "其他自選" : ""].filter(Boolean).join("・");
+  $("#otherChip").textContent = [state.earlyPaid ? "早鳥" : "", state.webPromo ? "新客9折" : "", state.simpleStay ? "純住宿" : "", state.disc.count > 0 ? "自選" : ""].filter(Boolean).join("・");
 }
 // 其他優惠 → 其他自選：自訂名稱、單價、數量、次數（同客製化服務「其他」），從總金額扣除
 function renderDisc() {
@@ -868,7 +921,7 @@ function renderDisc() {
 function renderStatic() {
   for (const k of ["name","phone","area","reason","checkin","checkout"]) $("#"+k).value = state[k];
   $("#paste").value = state.paste || "";
-  $("#webPromo").checked = !!state.webPromo; otherChip();
+  $("#webPromo").checked = !!state.webPromo; $("#simpleStay").checked = !!state.simpleStay; otherChip();
   $("#selfCage").checked = state.selfCage; $("#earlyPaid").checked = state.earlyPaid; $("#defaultSolo").checked = state.defaultSolo;
   document.querySelectorAll('input[name=ls]').forEach(r => r.checked = r.value === state.ls);
 }
@@ -899,13 +952,78 @@ $("#parseBtn").onclick = () => {
     (r.warns.length ? `<div class="msg err">需要確認：<ul>${r.warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "");
 };
 $("#selfCage").addEventListener("change", e => { state.selfCage = e.target.checked; update(); });
-$("#webPromo").addEventListener("change", e => { state.webPromo = e.target.checked; otherChip(); update(); });
-$("#earlyPaid").addEventListener("change", e => { state.earlyPaid = e.target.checked; update(); });
+// ── 優惠衝突：先跳彈窗，按確認才改（文字跟官網 BoardingCalculator 一致）──
+function ask({ title, message, items = [], ok, cancel }) {
+  const d = $("#ask");
+  $("#askTitle").textContent = title; $("#askMsg").textContent = message;
+  $("#askItems").innerHTML = items.map(t => `<li>${esc(t)}</li>`).join(""); $("#askItems").classList.toggle("hidden", !items.length);
+  $("#askNo").textContent = cancel; $("#askOk").textContent = ok || ""; $("#askOk").classList.toggle("hidden", !ok);
+  d.returnValue = ""; d.showModal(); d.focus();
+  return new Promise(res => d.addEventListener("close", () => res(d.returnValue === "ok"), { once: true }));
+}
+$("#askOk").onclick = () => $("#ask").close("ok");
+$("#askNo").onclick = () => $("#ask").close("");
+$("#ask").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(""); });
+const notApplicable = message => ask({ title: "這筆訂單不適用", message, cancel: "知道了" });
+const nightList = () => { const n = Math.max(Math.round((D(state.checkout) - D(state.checkin)) / DAY), 1); return Array.from({ length: n }, (_, i) => D(state.checkin) + i * DAY); };
+const isCnyDay = t => t >= D(CFG.CNY_NIGHTS_START) && t <= D(CFG.CNY_NIGHTS_END);
+// 改用純住宿會失去的優惠（包含自動計算的天數、同籠、多鳥）
+function lostDiscounts() {
+  const nights = nightList(), cages = {}; let solo = 0;
+  for (const b of state.birds) if (b.cage === "分籠") solo += b.qty; else cages[b.cage] = (cages[b.cage] || 0) + b.qty;
+  const sizes = Object.values(cages); solo += sizes.filter(n => n === 1).length;
+  return [
+    state.tasks.length ? `活動任務 ${state.tasks.length} 項` : "",
+    state.earlyPaid ? "過年早鳥優惠" : "",
+    state.webPromo ? "官網新客 9 折" : "",
+    state.disc.count > 0 ? "其他自選" : "",
+    nights.length >= (nights.some(isCnyDay) ? 8 : 7) ? "住宿天數優惠" : "",
+    sizes.some(n => n >= 2) ? "同籠第二隻半價" : "",
+    solo >= 3 ? "多鳥 95 折" : "",
+  ].filter(Boolean);
+}
+// 選了純住宿又要選其他優惠時，先問要不要改；回傳 false 代表保留純住宿
+async function leaveSimple(name) {
+  if (!state.simpleStay) return true;
+  if (!await ask({ title: "純住宿不能與優惠合併", message: `改用「${name}」，${CFG.SIMPLE_STAY_NAME}每隻每晚減 ${CFG.SIMPLE_STAY_OFF} 元就會取消。`, ok: "改用優惠", cancel: "保留純住宿" })) return false;
+  state.simpleStay = false; return true;
+}
+const hasDates = () => state.checkin && state.checkout;
+$("#webPromo").addEventListener("change", async e => {
+  const on = e.target.checked; e.target.checked = state.webPromo;
+  if (!on) state.webPromo = false;
+  else if (hasDates() && (state.checkin < CFG.WEB_PROMO_START || state.checkin > CFG.WEB_PROMO_END || nightList().length > CFG.WEB_PROMO_MAX_NIGHTS))
+    await notApplicable(`官網新客 9 折限 12/1–3/31 入住、住宿 ${CFG.WEB_PROMO_MAX_NIGHTS} 晚以內，請確認住宿日期。`);
+  else if (await leaveSimple("官網新客 9 折")) state.webPromo = true;
+  renderStatic(); update();
+});
+$("#earlyPaid").addEventListener("change", async e => {
+  const on = e.target.checked; e.target.checked = state.earlyPaid;
+  if (!on) state.earlyPaid = false;
+  else if (hasDates() && !(state.checkin <= CFG.CNY_LATEST_CHECKIN && state.checkout >= CFG.CNY_EARLIEST_CHECKOUT))
+    await notApplicable(`過年早鳥優惠要 ${md(D(CFG.CNY_LATEST_CHECKIN))}（含）以前入住、${md(D(CFG.CNY_EARLIEST_CHECKOUT))}（含）以後離宿才適用，請確認住宿日期。`);
+  else if (await leaveSimple("過年早鳥優惠")) state.earlyPaid = true;
+  renderStatic(); update();
+});
+$("#simpleStay").addEventListener("change", async e => {
+  const on = e.target.checked; e.target.checked = state.simpleStay;
+  if (!on) state.simpleStay = false;
+  else if (hasDates() && nightList().every(isCnyDay))
+    await notApplicable(`${CFG.SIMPLE_STAY_NAME}在過年期間（${md(D(CFG.CNY_NIGHTS_START))}–${md(D(CFG.CNY_NIGHTS_END))}）不適用，請確認住宿日期。`);
+  else {
+    const items = hasDates() ? lostDiscounts() : [];
+    if (!items.length || await ask({ title: "純住宿不能與優惠合併", message: `改用${CFG.SIMPLE_STAY_NAME}，下面的優惠就不能使用：`, items, ok: "改用純住宿", cancel: "保留優惠" }))
+      Object.assign(state, { simpleStay: true, tasks: [], webPromo: false, earlyPaid: false, disc: freshState().disc, ls: "" });
+  }
+  renderStatic(); renderTasks(); renderDisc(); update();
+});
 $("#defaultSolo").addEventListener("change", e => { state.defaultSolo = e.target.checked; update(); });
 document.querySelectorAll('input[name=ls]').forEach(r => r.addEventListener("change", e => { state.ls = e.target.value; update(); }));
-$("#tasks").addEventListener("change", e => {
+$("#tasks").addEventListener("change", async e => {
   const t = e.target.dataset.task; if (!t) return;
-  state.tasks = TASKS.filter(x => x === t ? e.target.checked : state.tasks.includes(x)); taskChip(); update();
+  const on = e.target.checked;
+  if (!on || await leaveSimple(TASKS.find(x => x[0] === t)[1])) state.tasks = TASKS.map(x => x[0]).filter(x => x === t ? on : state.tasks.includes(x));
+  renderStatic(); renderTasks(); update();
 });
 function listHandler(listName, onChange) {
   const box = $("#" + listName);
@@ -950,12 +1068,13 @@ listHandler("birds", (b, k, v) => {
   });
 }
 { const box = $("#disc");
-  box.addEventListener("click", e => {
+  box.addEventListener("click", async e => {
     const b = e.target.closest("button[data-step]"); if (!b) return;
+    if (!await leaveSimple("其他自選")) return;
     const s = state.disc, k = b.dataset.k;
     s[k] = Math.max(k === "times" ? 1 : 0, (s[k] || 0) + +b.dataset.step);
     if (k === "count" && s.count === 0) state.disc = freshState().disc;  // 歸零就清掉設定
-    renderDisc(); update();
+    renderStatic(); renderDisc(); update();
   });
   box.addEventListener("change", e => { if (e.target.dataset.k !== "daily") return; state.disc.daily = e.target.value === "daily"; renderDisc(); update(); });
   box.addEventListener("input", e => {
@@ -986,6 +1105,7 @@ async function copyQuote() {
 $("#copy").onclick = async () => { if (await copyQuote()) toast("已複製報價明細"); };
 // 複製後開啟手機的 Meta Business Suite
 $("#copyOpen").onclick = async () => { if (await copyQuote()) { toast("已複製，請在私訊貼上"); setTimeout(() => { location.href = "fb-biz://"; }, 300); } };
+$("#preview").onclick = e => { const b = e.currentTarget, on = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", on); $("#quoteBox").classList.toggle("hidden", !on); };
 function toast(s) { const t = $("#toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1600); }
 
 // ── 計算與報價單 ──
@@ -997,7 +1117,7 @@ function buildInput() {
   for (const b of state.birds) for (let q = 0; q < b.qty; q++)
     birds.push(b.cage === "分籠" ? {name: birdName(b), price: b.price} : {name: birdName(b), price: b.price, cage: b.cage});
   const data = { checkin: state.checkin, checkout: state.checkout, self_cage: state.selfCage,
-    tasks: state.tasks.length, web_promo: !!state.webPromo, early_bird_paid: state.earlyPaid, birds,
+    tasks: state.tasks.length, web_promo: !!state.webPromo, simple_stay: !!state.simpleStay, early_bird_paid: state.earlyPaid, birds,
     services: SERVICES.filter(o => svcOf(o).count > 0).map(o => { const s = svcOf(o);
       return { name: o.custom ? (s.custom || "其他服務") : o.name, unit_price: o.custom || o.amount ? s.price : o.price, count: s.count,
         ...(svcDaily(o, s) ? {daily:true} : {times: o.freq === "once" ? 1 : s.times}) }; }),
@@ -1042,7 +1162,8 @@ function quote(data, r) {
   const cond = [];
   if (x.flat75) cond.push("長住28晚以上全單75折");
   else {
-    if (r.includes_cny) cond.push(`過年天數優惠${r.stay_tier_pct ? `（滿${nightsN>=28?28:nightsN>=14?14:8}晚${zhe(100-r.stay_tier_pct)}）` : "（未滿8晚不適用）"}`);
+    if (r.simple_stay_applied) { /* 純住宿沒有任何條件優惠 */ }
+    else if (r.includes_cny) cond.push(`過年天數優惠${r.stay_tier_pct ? `（滿${nightsN>=28?28:nightsN>=14?14:8}晚${zhe(100-r.stay_tier_pct)}）` : "（未滿8晚不適用）"}`);
     else if (r.stay_tier_pct) cond.push(`住宿滿${nightsN>=28?28:nightsN>=14?14:7}天${zhe(100-r.stay_tier_pct)}`);
     if (r.early_bird_pct) cond.push("過年早鳥95折");
     if (x.cagePairs.length) {
@@ -1053,13 +1174,16 @@ function quote(data, r) {
   }
   if (r.includes_cny) cond.push(`過年中每晚加${CFG.CNY_SURCHARGE}元`);
   L.push(`條件優惠：${cond.join("、") || "無"}`);
-  const acts = [...(r.web_promo_applied ? ["官網預約優惠9折"] : []), ...state.tasks.map(t => t + "95折"), ...r.discount_names];
+  const acts = [...(r.web_promo_applied ? ["官網新客9折"] : []), ...TASKS.filter(t => state.tasks.includes(t[0])).map(t => t[2]), ...r.discount_names];
   L.push(`活動優惠：${acts.length ? acts.join("、") : "無"}`);
 
   // 優惠條件說明
   const desc = [];
   if (x.flat75) desc.push(`所有鳥寶每晚一律75折${r.includes_cny ? "（過年中為加價後75折）" : ""}`);
-  else {
+  else if (r.simple_stay_applied) {
+    desc.push(`${b.length > 1 ? "所有鳥寶" : b[0].name}原價計算`);
+    if (r.includes_cny) desc.push(`過年中每晚加價${CFG.CNY_SURCHARGE}元，不減${CFG.SIMPLE_STAY_OFF}元`);
+  } else {
     // 同籠
     const pairDesc = new Map();
     for (const [h, p] of x.cagePairs) {
@@ -1080,9 +1204,9 @@ function quote(data, r) {
     }
     if (r.includes_cny) desc.push(`過年中所有鳥寶加價${CFG.CNY_SURCHARGE}元後享${zhe(Math.round(+r.cny_night_factor*100))}${+r.cny_night_factor<1?"優惠":""}`);
   }
-  L.push(`優惠條件：${desc.join("；")}${r.discount === "0" ? "" : "（優惠採用加法計算）"}`);
+  L.push(`優惠條件：${desc.join("；")}${r.simple_stay_applied ? `（${CFG.SIMPLE_STAY_NAME}不能與其他優惠合併）` : r.discount === "0" ? "" : "（優惠採用加法計算）"}`);
   L.push("---");
-  const hasExtra = data.services.length || data.discounts.length;
+  const hasExtra = data.services.length || r.discounts.length;
   L.push(hasExtra ? r.full_formula : r.lodging_formula);
   L.push(`四捨五入後${hasExtra ? "總" : "住宿"}費用為${x.final}元`);
   if (r.services.length) { L.push("---"); L.push("客製化服務"); L.push(...r.services); }
@@ -1103,13 +1227,14 @@ function update() {
     $("#lonely").classList.toggle("hidden", !lone.length); }
   quoteText = "";
   const out = $("#result");
+  for (const id of ["#acts", "#notes", "#quoteBox"]) $(id).classList.add("hidden");
   const ci = state.checkin, co = state.checkout;
   let nights = 0;
   if (ci && co) {
     nights = Math.round((Date.parse(co) - Date.parse(ci)) / 86400000);
     $("#nightsHint").textContent = nights >= 0 ? `共 ${Math.max(nights,1)} 晚，日曆天 ${Math.max(nights,1)+1} 天` : "";
   }
-  $("#longStay").classList.toggle("hidden", !(nights >= 28));
+  $("#longStay").classList.toggle("hidden", !(nights >= 28) || state.simpleStay);
   if (!(nights >= 28) && state.ls) state.ls = "";
   if (!ci || !co) { out.innerHTML = `<div class="msg ask">請選擇入住日與離宿日。</div>`; return; }
   if (!state.birds.length) { out.innerHTML = `<div class="msg ask">請新增至少一隻鳥寶。</div>`; return; }
@@ -1119,20 +1244,23 @@ function update() {
   const data = buildInput();
   let r;
   try { r = calc(data); } catch (e) { out.innerHTML = `<div class="msg err">計算錯誤：${esc(e.message)}</div>`; return; }
-  if (r.error) { out.innerHTML = `<div class="msg err">${esc(r.error)}</div><p class="hint">如果客人自備鳥籠，勾選「客人自備鳥籠」。</p>`; return; }
+  if (r.error) { out.innerHTML = `<div class="msg err">${esc(r.error)}</div><p class="hint">如果客人自備鳥籠，勾選「自備鳥籠」。</p>`; return; }
   if (r.confirm) { out.innerHTML = `<div class="msg ask">${esc(r.confirm)}<br>請在上方「住宿日期」選擇是否給予。</div>`; return; }
 
   quoteText = quote(data, r);
-  const promoMsg = data.web_promo && !r.web_promo_applied
-    ? `<div class="msg err">${esc(r.notes.find(n => n.startsWith("官網預約優惠")) || "官網預約優惠不適用")}</div>` : "";
-  out.innerHTML = promoMsg + `
+  out.innerHTML = `
+    <p class="hint" style="margin:0 0 10px">共 ${r.nights} 晚・${data.birds.length} 隻鳥寶</p>
     <div class="sum">
       <div class="r"><span>住宿原價</span><span>${r.list_price}</span></div>
       <div class="r dis"><span>優惠折抵</span><span>${r.discount === "0" ? "0" : "-" + r.discount}</span></div>
       <div class="r fin"><span>最終金額</span><b>NT$ ${r.final}</b></div>
       <p class="hint" style="margin-top:4px">整筆訂單（住宿＋服務${r.discounts.length ? "－其他優惠" : ""}）合計 ${r.total_before_rounding} 元，最後一次四捨五入至十位數。</p>
-    </div>
-    <pre>${esc(quoteText)}</pre>`;
+    </div>`;
+  $("#acts").classList.remove("hidden");
+  $("#notes").classList.toggle("hidden", !r.notes.length);
+  $("#notes").innerHTML = `<ul class="notes">${r.notes.map(n => `<li>• ${esc(n)}</li>`).join("")}</ul>`;
+  $("#quoteBox").textContent = quoteText;
+  $("#quoteBox").classList.toggle("hidden", $("#preview").getAttribute("aria-expanded") !== "true");
 }
 
 renderAll();
